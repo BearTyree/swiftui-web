@@ -1,0 +1,124 @@
+:root {
+  color-scheme: light dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  --accent: light-dark(#246244, #8bd8ab);
+  --stone: light-dark(#f4f4f1, #101110);
+  --ink: light-dark(#191b19, #fafaf9);
+  --surface: light-dark(#fff, #202220);
+  --segment: light-dark(#e5e6e2, #303330);
+  --selected: light-dark(white, #545853);
+  --rule: light-dark(#191b1920, #ffffff22);
+  --muted: light-dark(#616660, #b9bfb6);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent }
+body { margin: 0; color: var(--ink); background: var(--stone) }
+main {
+  width: min(100% - 36px, 540px);
+  margin: auto;
+  padding-block: max(env(safe-area-inset-top), clamp(18px, 4vh, 48px)) max(22px, env(safe-area-inset-bottom));
+}
+header, .readout, figcaption { display: flex; justify-content: space-between; align-items: center }
+header { margin: 0 4px 16px }
+h1 { margin: 0; letter-spacing: -.039em; font-size: 2.19rem; font-weight: 745 }
+button, input, .presets label { cursor: pointer; touch-action: manipulation }
+button { background: none; font: inherit; border: none; color: var(--accent); padding: 0; min-height: 44px; min-width: 44px }
+button:active { opacity: .72 }
+button:focus-visible, .presets label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+#reset { font-size: 1.0625rem; font-weight: 500 }
+.stage { overflow: clip; padding: clamp(20px, 5vw, 28px); background: var(--surface); border-radius: 30px }
+.readout { color: var(--muted); font-size: .9rem; font-weight: 490 }
+.readout div:last-child { text-align: right }
+strong {
+  display: block; margin-top: 3px; color: var(--ink); font-size: clamp(1.42rem, 5vw, 1.75rem);
+  letter-spacing: -.024em; font-weight: 640;
+}
+figure { margin: 12px 0 20px }
+#plot { display: block; width: 100%; height: clamp(100px, 16.5vh, 155px); overflow: visible }
+#plot path { vector-effect: non-scaling-stroke }
+#curve { stroke: var(--accent) }
+figcaption { margin-top: 3px; color: var(--muted); font-size: .8125rem }
+#track {
+  position: relative; --size: 64px; height: var(--size); isolation: isolate;
+  /* Leave room for the highest bounce on a crossing from rest. */
+  margin-inline: max(0px, calc((100% - var(--size)) * .20 - 10px));
+}
+#ruler {
+  position: absolute; left: -120px; top: 0; z-index: -1; pointer-events: none;
+  width: calc(100% + 240px); height: 100%; object-fit: fill;
+}
+#puck {
+  position: relative; display: grid; place-items: center; width: var(--size); height: var(--size);
+  background: var(--accent); color: var(--surface);
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y pinch-zoom;
+}
+#puck:active { cursor: grabbing }
+#puck svg { pointer-events: none; position: relative }
+#puck .rim, #lens { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+p { margin: 11px 0 20px; text-align: center; font-size: .91rem; color: var(--muted) }
+.presets { display: flex; padding: 3px; border-radius: var(--ui-corner-radius); background: var(--segment) }
+.presets label {
+  position: relative; flex: 1; font-weight: 550; font-size: .95rem; line-height: 38px;
+  text-align: center; border-radius: calc(var(--ui-corner-radius) - 2px);
+}
+.presets input { opacity: 0; position: absolute; inset: 0; margin: 0; width: 100%; height: 100% }
+.presets label:has(:checked) { background: var(--selected); box-shadow: 0 1px 3px #141c1520, 0 0 1px #0002 }
+.controls { margin: 14px 0 18px; background: var(--surface); border-radius: 13px; padding-inline: 20px }
+.controls label { display: grid; grid-template-columns: 7em minmax(0, 1fr) 3.6em; align-items: center; gap: 12px; min-height: 56px }
+.controls label + label { border-top: 1px solid var(--rule) }
+.controls input { margin: 0; width: 100%; min-width: 0; height: 44px; accent-color: var(--accent) }
+output { color: var(--muted); text-align: right; white-space: nowrap }
+#move {
+  background: var(--accent); color: var(--surface); width: 100%; border-radius: var(--ui-corner-radius);
+  height: 52px; font-size: 1.07rem; font-weight: 610;
+}
+#appearance { margin-bottom: 15px }
+[data-ui-theme="liquidGlass"] .presets {
+  -webkit-backdrop-filter: var(--ui-backdrop-filter);
+  backdrop-filter: var(--ui-backdrop-filter);
+  background-color: color-mix(in srgb, var(--ui-material) 26%, var(--segment));
+  box-shadow: inset 0 .5px 1px var(--rule);
+}
+[data-ui-theme="liquidGlass"] .presets label:has(:checked) {
+  background: var(--ui-material); color: var(--accent); box-shadow: 0 1px 4px #17261b21, inset 0 1px 1px #fff3;
+}
+[data-ui-theme="liquidGlass"] .controls { border-radius: 22px }
+[data-ui-theme="liquidGlass"] #move { border-radius: 26px; box-shadow: inset 0 1px 1px #fff5 }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-ui-theme="liquidGlass"] #puck {
+    -webkit-backdrop-filter: saturate(130%) blur(3px);
+    backdrop-filter: saturate(130%) blur(3px);
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+  [data-ui-theme="liquidGlass"] #puck :is(.rim, #lens) { display: block }
+  [data-ui-theme="liquidGlass"] #puck::before {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    --tint: color-mix(in srgb, var(--accent) 18%, var(--surface));
+    background: radial-gradient(circle, var(--tint) 24%, transparent 69%);
+    box-shadow: inset 0 -2px 7px #193f2b52;
+  }
+  #puck svg { z-index: 2 }
+  #lens { opacity: .78 }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    [data-ui-theme="liquidGlass"] #puck {
+      color: var(--surface); background: var(--accent); box-shadow: none;
+      -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+    [data-ui-theme="liquidGlass"] #puck :is(.rim, #lens),
+    [data-ui-theme="liquidGlass"] #puck::before { display: none }
+  }
+}
+@media (max-width: 480px) {
+  main { padding-block-start: max(16px, env(safe-area-inset-top)) }
+  header { margin-bottom: 14px }
+  p { margin: 11px 0 16px }
+  .controls { padding: 0 15px; margin: 12px 0 16px }
+  .controls label { font-size: .94rem; grid-template-columns: 6.45em minmax(0, 1fr) 3.5em; gap: 8px; min-height: 54px }
+  .presets label { font-size: .9rem }
+}
+@media (forced-colors: active) {
+  #puck, .stage, .presets label:has(:checked), button { border: 2px solid ButtonText }
+  #curve { stroke: CanvasText }
+}

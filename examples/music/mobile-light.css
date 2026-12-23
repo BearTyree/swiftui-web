@@ -1,0 +1,24 @@
+@media (max-width:760px) and (prefers-color-scheme:light) {
+  :root { --surface:#fff }
+  #scroller, #queue {
+    color-scheme:light;
+    --ink:#09090b; --muted:#606066; --line:#3c3c4326;
+    --accent:#c91440; --ui-focus:var(--accent);
+    color:var(--ink);
+  }
+  #scroller header::before { background:#ffffffe0 }
+  #scroller .search, .railNav button, #closeQueue { background:#7676801c }
+  #scroller .search:focus-within { box-shadow:0 0 0 2px var(--ui-focus) }
+  #search { caret-color:var(--accent) }
+  #search::placeholder { color:var(--muted); opacity:1 }
+  #back { color:var(--accent) }
+  #libraryNav .navRow[aria-current] { color:var(--accent); background:#c914400e }
+  #queue, #queue #panel { background:var(--surface) }
+  #upcoming .song button:hover { color:var(--accent) }
+}
+
+@media (max-width:760px) and (prefers-color-scheme:light) and
+       ((prefers-reduced-transparency:reduce) or (prefers-contrast:more)) {
+  #scroller, #queue { --muted:#39393e; --line:#99999f }
+  #scroller header::before { background:var(--surface) }
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaf8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101110">
+  <title>Parks</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="/photos/yosemite.jpg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<main id="stack" aria-label="Parks">
+  <div class="page" id="home">
+    <section id="explore" aria-labelledby="explore-title" class="tab">
+      <header>
+        <h1 id="explore-title">Explore</h1>
+        <button type="button" class="round material" id="settings" aria-label="Settings" data-icon="settings"></button>
+      </header>
+      <div id="featured" role="region" aria-label="Featured parks" aria-roledescription="carousel">
+        <div id="slides"></div>
+        <div id="dots" role="group" aria-label="Choose featured park"></div>
+      </div>
+      <div class="section-head">
+        <h2>All Parks</h2>
+        <button type="button" class="sort" aria-label="Sort parks" aria-haspopup="dialog" data-icon="sort"></button>
+      </div>
+      <ul class="list"></ul>
+    </section>
+    <section id="saved" aria-labelledby="saved-title" class="tab" hidden>
+      <header><h1 id="saved-title">Saved</h1></header>
+      <div class="empty">
+        <span data-icon="bookmark"></span>
+        <h2>No saved parks</h2>
+        <p>Tap the bookmark on a park to keep it here.</p>
+        <button type="button" id="discover">Explore parks</button>
+      </div>
+      <ul class="list"></ul>
+    </section>
+    <section id="search" aria-labelledby="search-title" class="tab" hidden>
+      <header><h1 id="search-title">Search</h1></header>
+      <label class="field"><span data-icon="search"></span><input type="search" autocomplete="off" aria-label="Search parks, states and places" placeholder="Parks, states and places"></label>
+      <div class="empty" hidden>
+        <span data-icon="search"></span>
+        <h2>No parks found</h2>
+        <p>Try a different park, state or landmark.</p>
+      </div>
+      <ul class="list"></ul>
+    </section>
+    <nav class="material" aria-label="Main">
+      <span id="indicator"></span>
+      <button type="button" data-tab="explore" aria-current="page"><span data-icon="binoculars"></span>Explore</button>
+      <button type="button" data-tab="saved"><span data-icon="bookmark"></span>Saved</button>
+      <button type="button" data-tab="search"><span data-icon="search"></span>Search</button>
+    </nav>
+  </div>
+</main>
+<dialog class="sheet" aria-labelledby="sheet-title">
+  <div class="backdrop"></div>
+  <section class="panel">
+    <div class="handle"></div>
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button id="done" type="button" aria-label="Done" class="round" data-icon="check" autofocus></button></div>
+    <div id="choices"></div>
+  </section>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "name": "swiftui-web-engines",
+  "version": "0.0.1",
+  "private": true,
+  "homepage": "https://swiftui-web.pages.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BearTyree/swiftui-web.git"
+  },
+  "description": "Framework-independent motion, interactions, layout, typography and materials for web apps with React, Vue and Svelte bindings.",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./*": "./dist/*.js",
+    "./svelte": {
+      "types": "./adapters/svelte/index.d.ts",
+      "svelte": "./adapters/svelte/index.js",
+      "default": "./adapters/svelte/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "adapters/svelte",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lab": "npm run build && node tools/lab.mjs",
+    "parks": "npm run build && node tools/parks.mjs",
+    "measure:navigation": "npm run build && node tools/measure-navigation.mjs",
+    "measure:browser": "npm run build && node tools/measure-browser.mjs",
+    "record:parks": "npm run build && node tools/record-parks.mjs",
+    "bench": "npm run build && node tools/bench.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "test:native": "npm run build && node tools/compare-native.mjs",
+    "test:browser": "npm run build && node --test --test-concurrency=4 test/animated-frameworks.mjs test/react-lazy.mjs test/svelte-lazy.mjs test/vue-lazy.mjs test/animation-presence.mjs test/automatic-corners.mjs test/bar-adapters.mjs test/browser.mjs test/continuous-capsule.mjs test/detents.mjs test/frameworks.mjs test/gallery.mjs test/glass-container.mjs test/glass-contrast.mjs test/glass-interaction.mjs test/glass-motion.mjs test/glass-radius.mjs test/glass-sources.mjs test/glass.mjs test/group-optics.mjs test/inspector.mjs test/lab.mjs test/lazy-stack.mjs test/material.mjs test/music-glass.mjs test/music-inspector.mjs test/music.mjs test/navigation-adapters.mjs test/navigation.mjs test/pager-motion.mjs test/parks.mjs test/presentation-effects.mjs test/react-navigation.mjs test/renderers.mjs test/semantic-type.mjs test/sky.mjs test/slider-shape.mjs test/symbol-transition.mjs test/tab-accessory.mjs test/vista.mjs",
+    "test:firefox": "npm run build && BROWSER=firefox node --test --test-concurrency=2 test/animated-frameworks.mjs test/animation-presence.mjs test/bar-adapters.mjs test/frameworks.mjs test/glass-container.mjs test/glass-contrast.mjs test/glass-interaction.mjs test/glass-radius.mjs test/glass-sources.mjs test/group-optics.mjs test/lazy-stack.mjs test/navigation-adapters.mjs test/pager-motion.mjs test/presentation-effects.mjs test/react-lazy.mjs test/semantic-type.mjs test/svelte-lazy.mjs test/symbol-transition.mjs test/vue-lazy.mjs",
+    "test:webkit": "npm run build && BROWSER=webkit node --test --test-concurrency=4 test/animated-frameworks.mjs test/react-lazy.mjs test/svelte-lazy.mjs test/vue-lazy.mjs test/animation-presence.mjs test/automatic-corners.mjs test/bar-adapters.mjs test/browser.mjs test/continuous-capsule.mjs test/detents.mjs test/frameworks.mjs test/gallery.mjs test/glass-container.mjs test/glass-contrast.mjs test/glass-interaction.mjs test/glass-motion.mjs test/glass-radius.mjs test/glass-sources.mjs test/glass.mjs test/group-optics.mjs test/inspector.mjs test/lab.mjs test/lazy-stack.mjs test/material.mjs test/music-glass.mjs test/music-inspector.mjs test/music.mjs test/navigation-adapters.mjs test/navigation.mjs test/pager-motion.mjs test/parks.mjs test/presentation-effects.mjs test/react-navigation.mjs test/renderers.mjs test/semantic-type.mjs test/sky.mjs test/slider-shape.mjs test/symbol-transition.mjs test/tab-accessory.mjs test/vista.mjs",
+    "vista": "npm run build && node tools/vista.mjs",
+    "measure:renderers": "npm run build && node tools/measure-renderers.mjs",
+    "measure:vista": "npm run build && node tools/measure-vista.mjs",
+    "record:vista": "npm run build && node tools/record-vista.mjs",
+    "test:controls": "npm run build && node --test --test-concurrency=4 test/control.test.mjs test/scatter.test.mjs test/glass.mjs test/sky.mjs test/material.mjs test/renderers.mjs test/gallery.mjs test/glass-motion.mjs && node tools/measure-contrast.mjs",
+    "test:glass": "npm run build && SWIFTUI_LIVE=1 node --test test/glass-reference.test.mjs test/material-reference.test.mjs test/glass-contrast.mjs test/glass-interaction.mjs test/glass-sources.mjs test/glass-radius.mjs test/glass-container.mjs test/group-optics.mjs",
+    "compare:controls": "npm run build && node tools/compare-controls.mjs",
+    "compare:glass": "npm run build && node tools/compare-glass.mjs",
+    "build:vista": "npm run build && node tools/vista.mjs --build",
+    "measure:contrast": "npm run build && node tools/measure-contrast.mjs",
+    "music": "npm run build && node tools/music.mjs",
+    "build:demos": "npm run build && node tools/build-demos.mjs",
+    "build:music": "npm run build && node tools/music.mjs --build",
+    "measure:interaction": "npm run build && node tools/measure-interaction.mjs",
+    "test:adapters": "npm run build && node --test --test-concurrency=3 test/frameworks.mjs test/react-navigation.mjs test/animated-frameworks.mjs test/react-lazy.mjs test/svelte-lazy.mjs test/vue-lazy.mjs test/bar-adapters.mjs test/navigation-adapters.mjs",
+    "test:music": "npm run build && node --test test/music.mjs test/music-glass.mjs test/inspector.mjs test/music-inspector.mjs test/tab-accessory.mjs test/continuous-capsule.mjs test/automatic-corners.mjs test/slider-shape.mjs test/pager-motion.mjs test/presentation-effects.mjs test/semantic-type.mjs test/symbol-transition.mjs test/animation-presence.mjs test/glass-container.mjs",
+    "record:music": "npm run build && node tools/record-music.mjs"
+  },
+  "devDependencies": {
+    "@chenglou/pretext": "^1.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright": "1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svelte": "^5.63.0",
+    "typescript": "5.9.3",
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "@chenglou/pretext": "^1",
+    "react": "^19",
+    "react-dom": "^19",
+    "svelte": "^5",
+    "vue": "^3.5"
+  },
+  "peerDependenciesMeta": {
+    "@chenglou/pretext": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}

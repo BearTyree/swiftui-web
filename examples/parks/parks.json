@@ -1,0 +1,162 @@
+[
+  {
+    "id": "yosemite",
+    "name": "Yosemite",
+    "state": "California",
+    "description": "Glaciers left their mark on Yosemite in the sheer walls of the valley and the rounded granite domes of the high country. Up in the Sierra Nevada, the Tuolumne River winds through open meadows at the edge of the pines.",
+    "places": [
+      {
+        "name": "Tunnel View",
+        "description": "El Capitan fills the left side of the valley. Across the gap, Bridalveil Fall drops in a thin white line, with Half Dome just visible in the distance."
+      },
+      {
+        "name": "Glacier Point",
+        "description": "Glacier Point stands more than 3,200 feet above Curry Village. The roofs below shrink to specks, and the full face of Half Dome fills the view across the valley."
+      },
+      {
+        "name": "Tuolumne Meadows",
+        "description": "Wide bends in the Tuolumne River trace the length of this high meadow. Mule deer graze near stands of lodgepole pine, with bare granite domes rising behind them."
+      }
+    ]
+  },
+  {
+    "id": "zion",
+    "name": "Zion",
+    "state": "Utah",
+    "description": "The Virgin River runs between walls of red, pink and cream sandstone. In the tightest bends, a sliver of sky is all that shows overhead. Farther down the canyon, the walls open out to reveal the three peaks of the Patriarchs.",
+    "places": [
+      {
+        "name": "The Narrows",
+        "description": "Here the Virgin River takes up almost the entire canyon floor. In places, a ribbon of water just twenty feet wide runs between thousand-foot sandstone walls."
+      },
+      {
+        "name": "Court of the Patriarchs",
+        "description": "Three sandstone peaks stand shoulder to shoulder above the valley. In 1916, a minister and two boys from southern Utah gave them the names Abraham, Isaac and Jacob."
+      },
+      {
+        "name": "Kolob Canyons",
+        "description": "A row of narrow box canyons cuts into the western edge of the Colorado Plateau. In places, the deep red walls rise 2,000 feet above the canyon floor."
+      }
+    ]
+  },
+  {
+    "id": "grand-teton",
+    "name": "Grand Teton",
+    "state": "Wyoming",
+    "description": "The Teton Range rises above the sagebrush flats of Jackson Hole. On still mornings the peaks appear twice, once above the valley and again in the quiet channels the Snake River leaves along its bends.",
+    "places": [
+      {
+        "name": "Jenny Lake",
+        "description": "A glacier carved the deep basin beneath Jenny Lake. From the eastern shore, the open water frames the dark cleft of Cascade Canyon between the mountains."
+      },
+      {
+        "name": "Schwabacher Landing",
+        "description": "Beavers have dammed a shallow side channel of the Snake River here. Gnawed stumps line the banks of pools that catch the reflection of the Tetons."
+      },
+      {
+        "name": "Snake River Overlook",
+        "description": "Ansel Adams photographed this bend in the river in 1942. The trees have grown tall enough to hide part of the curve that runs through his photograph."
+      }
+    ]
+  },
+  {
+    "id": "acadia",
+    "name": "Acadia",
+    "state": "Maine",
+    "description": "On Mount Desert Island, the rounded hills of Acadia fall away to the Atlantic. Glaciers shaped the hollows that hold its ponds. A network of old carriage roads threads the woods between the water and the mountains.",
+    "places": [
+      {
+        "name": "Jordan Pond",
+        "description": "Two rounded summits known as the Bubbles rise at the far end of the pond. In quiet weather their reflections meet the pebbles visible through the shallows."
+      },
+      {
+        "name": "Cadillac Mountain",
+        "description": "Islands dot the Atlantic below the bare summit of Cadillac Mountain. At sunrise the narrow stretches of water between them catch the light before the trees do."
+      },
+      {
+        "name": "Thunder Hole",
+        "description": "Waves funnel into a narrow opening in the rock on Mount Desert Island’s eastern shore. A sudden rush of trapped air gives the inlet its name."
+      }
+    ]
+  },
+  {
+    "id": "joshua-tree",
+    "name": "Joshua Tree",
+    "state": "California",
+    "description": "Two deserts meet in southern California. On the Mojave side, the crooked branches of Joshua trees stand out against piles of rounded granite. Lower down in the Colorado Desert, a spring feeds an oasis at Cottonwood.",
+    "places": [
+      {
+        "name": "Keys View",
+        "description": "The Coachella Valley spreads out below the crest of the Little San Bernardino Mountains. On a clear day the Salton Sea catches the light far below San Jacinto Peak."
+      },
+      {
+        "name": "Skull Rock",
+        "description": "Rainwater collected in small pits on the surface of a granite boulder. Each hollow held more water as it grew, slowly forming the two deep sockets visible today."
+      },
+      {
+        "name": "Cottonwood Spring",
+        "description": "Earthquake activity brought water to the surface here. The Cahuilla used the spring for centuries, grinding food in hollows that still mark the bedrock around the oasis."
+      }
+    ]
+  },
+  {
+    "id": "olympic",
+    "name": "Olympic",
+    "state": "Washington",
+    "description": "The Hoh River starts in the ice of Mount Olympus and runs through temperate rain forest on its way to the Pacific. Out on the coast, waves lift whole tree trunks onto the beaches below the forest.",
+    "places": [
+      {
+        "name": "Hoh Rain Forest",
+        "description": "The Hoh receives about 140 inches of precipitation a year. Ferns cover the forest floor, and long curtains of moss hang from the branches of the maples."
+      },
+      {
+        "name": "Hurricane Ridge",
+        "description": "In summer, wildflowers fill the open meadows along the ridge. The ground falls away on the far side, opening a view across the peaks of the Olympic Mountains."
+      },
+      {
+        "name": "Rialto Beach",
+        "description": "Drift logs lie in a tangle above the rocky shore. Beyond the breakers, tall islands of bare rock called sea stacks mark the edge of the Pacific."
+      }
+    ]
+  },
+  {
+    "id": "bryce-canyon",
+    "name": "Bryce Canyon",
+    "state": "Utah",
+    "description": "The limestone at Bryce began as sediment in an ancient lake. Water works its way into cracks and freezes, prying the rock apart. Rain carries off the fragments and leaves rows of slender stone towers called hoodoos.",
+    "places": [
+      {
+        "name": "Bryce Point",
+        "description": "The view north takes in the full length of Bryce Amphitheater. Beyond the spires, the flat top of Boat Mesa draws a level line across the skyline."
+      },
+      {
+        "name": "Inspiration Point",
+        "description": "Three overlooks step up the rim above the amphitheater. Below them, a band of white limestone gives way to pink rock colored by traces of iron."
+      },
+      {
+        "name": "Sunset Point",
+        "description": "Below Sunset Point, rows of thin rock walls crowd together in a formation called the Silent City. Narrow gaps between the walls resemble streets in deep shadow."
+      }
+    ]
+  },
+  {
+    "id": "glacier",
+    "name": "Glacier",
+    "state": "Montana",
+    "description": "Glaciers cut broad valleys into the mountains on both sides of the Continental Divide. Long lakes now fill the valley bottoms, and the old Going-to-the-Sun Road climbs past the water to the alpine meadows of Logan Pass.",
+    "places": [
+      {
+        "name": "Logan Pass",
+        "description": "At 6,646 feet, Going-to-the-Sun Road reaches its highest point and crosses the Continental Divide. Summer brings a brief flush of wildflowers to the open meadows."
+      },
+      {
+        "name": "Lake McDonald",
+        "description": "The largest lake in the park stretches nearly ten miles along the floor of a glacial valley. Waterfalls spill from smaller valleys that hang high above it."
+      },
+      {
+        "name": "Many Glacier",
+        "description": "Four valleys meet on the eastern side of the park, and two still hold glaciers. The long wooden façade of Many Glacier Hotel faces Swiftcurrent Lake."
+      }
+    ]
+  }
+]
