@@ -40,9 +40,44 @@ async function exportLabOrParks(name) {
   }
 }
 
+async function exportFaxflix() {
+  const source = new URL("examples/faxflix/", root);
+  const output = new URL("faxflix/", pages);
+  await copyMatching(source, output, /^((index|credits)\.html|(faxflix|favicon)\.png|tmdb\.svg|(style|discover|player|credits)\.css)$/);
+  await copyMatching(new URL("fonts/", source), new URL("fonts/", output), /^(InterVariable\.woff2|OFL\.txt)$/);
+  // Ship only credited artwork. Catalog metadata is bundled, never fetched.
+  for (const group of ["movies", "series"]) {
+    const folder = new URL("art/" + group + "/", source);
+    const out = new URL("art/" + group + "/", output);
+    const titles = JSON.parse(await readFile(new URL("data.json", folder), "utf8"));
+    await mkdir(out, { recursive: true });
+    for (const title of titles) {
+      if (!Number.isInteger(title.tmdb) || !title.stills.length ||
+          title.seasons?.some((season, i) =>
+            season.length !== title.episodes[i]?.length ||
+            season.length !== title.episodeMinutes[i]?.length ||
+            title.episodeMinutes[i].some(minutes => !Number.isInteger(minutes) || minutes <= 0)))
+        throw new Error("Incomplete TMDB record for " + title.title);
+      const images = [title.poster, title.landscape, title.logo, ...title.stills, ...(title.episodes?.flat() ?? [])];
+      for (const file of new Set(images)) {
+        if (!/^[a-z0-9-]+\.(jpg|png)$/.test(file) ||
+            !title.sources[file]?.startsWith("https://image.tmdb.org/t/p/"))
+          throw new Error("Missing image credit or unexpected filename for " + title.title + ": " + file);
+        await copyFile(new URL(file, folder), new URL(file, out));
+      }
+    }
+  }
+  await build({
+    entryPoints: ["app.js","credits.js"].map(file => fileURLToPath(new URL(file, source))),
+    outdir: fileURLToPath(output),
+    bundle: true, minify: true, format: "esm", target: "es2022",
+  });
+}
+
 await rm(pages,{recursive:true,force:true});
-await copyMatching(new URL("examples/gallery/", root), pages, /^(index\.html|gallery\.(js|css)|(coda|vista|lab|parks)\.jpg)$/);
+await copyMatching(new URL("examples/gallery/", root), pages, /^(index\.html|gallery\.(js|css)|(coda|vista|lab|parks|faxflix)\.jpg)$/);
 await Promise.all([
+  exportFaxflix(),
   buildMusic(root,new URL("coda/",pages)),
   buildVista(new URL("vista/",pages)),
   exportLabOrParks("lab"),
@@ -64,4 +99,4 @@ for (const name of ["coda","vista","parks","lab"]) {
   }
 }
 for (const file of outputFiles) await writeFile(file.path, file.contents);
-console.log("Built the gallery and four demos in build/pages/");
+console.log("Built the gallery and five demos in build/pages/");

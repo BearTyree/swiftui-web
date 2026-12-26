@@ -1,0 +1,1906 @@
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('./fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* SwiftUI Web starts a new font stack at each mounted view. */
+:root,
+body > [data-view] {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --glass-ink: #fff;
+  --nav-space: 0px;
+  --side: clamp(22px, 5.2vw, 106px);
+  --search-inset: clamp(14px, 3vw, 40px);
+  --search-width: min(420px, 100vw - 2 * var(--search-inset));
+  --base: #101114;
+  font-optical-sizing: auto;
+  background: var(--base);
+  color: white;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  min-width: 310px;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input {
+  font: inherit;
+}
+:where(button:not([data-glass]), input) {
+  color: inherit;
+}
+button {
+  font-weight: 600;
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+button:hover {
+  background: #ffffff29;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.circle {
+  width: 44px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3.5svh, 42px) 0;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  pointer-events: none;
+}
+nav {
+  --glass-tint: rgb(15 16 19 / 60%);
+  padding: 5px;
+  gap: 2px;
+  pointer-events: auto;
+}
+/* Leave the tab bar in place while the two controls fade. */
+header :is(nav, #scrollToTop) {
+  transition:
+    opacity 160ms ease-out 55ms,
+    scale 200ms ease-out;
+}
+header :is(nav, #scrollToTop)[inert] {
+  opacity: 0;
+  scale: 0.96;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 130ms ease-out,
+    scale 145ms ease-out,
+    visibility 0s 145ms;
+}
+#scrollToTop {
+  position: fixed;
+  /* Center the 46px target in the shelf gutter. */
+  right: clamp(2px, var(--side) / 2 - 23px, 32px);
+  bottom: clamp(14px, 2.6svh, 30px);
+  width: 46px;
+  pointer-events: auto;
+  color: white;
+  background: transparent;
+}
+#scrollToTop:focus-visible {
+  outline-offset: -3px;
+}
+#scrollToTop svg {
+  width: 26px;
+  height: 26px;
+  rotate: 90deg;
+  stroke-width: 2.35;
+  filter: drop-shadow(0 1px 2px #000c) drop-shadow(0 0 5px #0008);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #scrollToTop svg {
+    transition: translate 150ms ease-out;
+  }
+  #scrollToTop:hover svg {
+    translate: 0 -2px;
+  }
+}
+nav button {
+  flex: none;
+  padding: 0 12px;
+  height: 42px;
+  min-width: 0;
+  white-space: nowrap;
+  font-weight: 570;
+  border-radius: 999px;
+  letter-spacing: -0.017em;
+  font-size: 16px;
+}
+nav button:where(#movies) {
+  padding-inline: 14px;
+}
+/* Center the lettering, with a slight lift for the weight of the lowercase forms. */
+.wordmark {
+  display: block;
+  width: 4.5625em;
+  height: 1.75em;
+  position: relative;
+  top: -0.075em;
+}
+/* Render the full 1243 × 438 mask for smooth downsampling. Only the
+   first 1141px frame the centered word, with the raised plus clipped out. */
+.wordmark::before {
+  content: '';
+  display: block;
+  height: 100%;
+  aspect-ratio: 1243 / 438;
+  background: currentColor;
+  mask: url('./faxflix.png') center / 100% 100% no-repeat;
+  clip-path: polygon(0 0, 85% 0, 85% 35%, 88.4% 35%, 88.4% 100%, 0 100%);
+}
+nav .circle {
+  width: 42px;
+  padding: 0;
+  min-width: 0;
+}
+nav button[aria-pressed] svg {
+  display: none;
+}
+#search {
+  --glass-display: none;
+  box-shadow: none;
+}
+#tabSelection {
+  position: absolute;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #ffffff38;
+}
+nav button[aria-pressed='true']:not(:focus-visible) {
+  color: white;
+  background: transparent;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #tabSelection {
+    background: white;
+  }
+  nav button[aria-pressed='true']:not(:focus-visible) {
+    color: #111216;
+  }
+}
+/* Keyboard focus is a filled continuous shape, including on the active segment. */
+nav button:focus-visible,
+#play:focus-visible {
+  outline: none;
+  background: #bcdfff;
+  color: #08101b;
+}
+#scene {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  /* The blur bleeds past the viewport. Only the inner browser should
+     scroll when a carousel control receives focus. */
+  overflow: clip;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  scroll-padding-bottom: var(--nav-space);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  position: relative;
+  isolation: isolate;
+}
+/* The gradient travels with the last stretch of content, behind the controls. */
+#browser,
+#categoryScroll,
+#searchResults {
+  background: linear-gradient(transparent, rgb(3 4 7 / 18%) 42%, rgb(3 4 7 / 84%)) center bottom /
+    100% clamp(72px, 20dvh, 260px) no-repeat local;
+}
+#featureMedia,
+#backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--base);
+  pointer-events: none;
+}
+#backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 58% 38%;
+}
+#stage {
+  flex: 1;
+  min-height: max(370px, 52svh);
+  display: flex;
+  align-items: center;
+  padding: clamp(92px, 12svh, 180px) var(--side) clamp(44px, 7vh, 115px);
+}
+.info {
+  position: relative;
+  isolation: isolate;
+  max-width: min(64%, 950px);
+  transition: opacity 0.16s;
+  text-shadow:
+    0 2px 15px #0008,
+    0 1px 3px #0006;
+}
+/* Keep the shot in place without showing a title cut in half by search. */
+body:has(#finder[open]) .info {
+  opacity: 0;
+}
+/* Let the title blur taper into the shelf. Its mask reaches zero inside
+   the painted area so neither the section nor the blur has a visible seam. */
+.info::before {
+  content: '';
+  position: absolute;
+  inset: -48% -34% -48% calc(-1 * var(--side));
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(12 13 16 / 40%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  mask-image: radial-gradient(
+    ellipse 75% 49% at 18% 50%,
+    black 20%,
+    rgb(0 0 0 / 80%) 44%,
+    rgb(0 0 0 / 16%) 81%,
+    transparent
+  );
+}
+.context {
+  font-size: clamp(17px, 1.42vw, 26px);
+  font-weight: 630;
+  letter-spacing: -0.022em;
+}
+h1 {
+  font-weight: 700;
+  font-size: clamp(44px, 5.1vw, 96px);
+  letter-spacing: -0.041em;
+  line-height: 1.04;
+  margin: 9px 0 14px;
+  text-wrap: balance;
+}
+h1.long {
+  font-size: clamp(39px, 4.3vw, 79px);
+}
+#meta {
+  font-size: clamp(15px, 1.16vw, 21px);
+  gap: 16px;
+  font-weight: 540;
+}
+.actions {
+  gap: 12px;
+  margin-top: clamp(22px, 3.1svh, 44px);
+}
+.actions .circle {
+  width: 52px;
+}
+.lens {
+  --glass-tint: rgb(15 16 19 / 60%);
+}
+.lens:hover {
+  --glass-tint: rgb(28 29 32 / 60%);
+}
+.lens[aria-pressed='true'] {
+  --glass-display: none;
+  background: white;
+  color: var(--base);
+}
+#play {
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  gap: 9px;
+  background: white;
+  color: #111;
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+#play:hover:not(:focus-visible) {
+  background: #eeeeef;
+}
+#play svg {
+  fill: currentColor;
+  stroke: none;
+  width: 19px;
+}
+h2 {
+  font-size: clamp(24px, 2vw, 39px);
+  font-weight: 670;
+  letter-spacing: -0.038em;
+}
+#viewShow {
+  height: 44px;
+  padding: 0 18px;
+  gap: 10px;
+  border-radius: 999px;
+  color: white;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.card {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0;
+  min-width: 0;
+  position: relative;
+  text-shadow:
+    0 1px 8px #0008,
+    0 1px 3px #0006;
+}
+.card:hover {
+  background: transparent;
+}
+.card:focus-visible {
+  outline: none;
+}
+.art {
+  --radius: clamp(13px, 1.25vw, 24px);
+  --ui-lift-intensity: 0.8;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+}
+.face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  pointer-events: none;
+  background: #191a21;
+  overflow: hidden;
+}
+.art img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 2100px) {
+  .art {
+    --ui-lift-scale: 1.04;
+  }
+}
+.badge {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  background: #000a;
+  color: white;
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  padding: 3px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  position: absolute;
+  bottom: 0;
+  left: 5%;
+  right: 5%;
+  height: 3px;
+  background: #ffffff4a;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: white;
+}
+.card strong {
+  font-size: clamp(16px, 1.3vw, 24px);
+  line-height: 1.2;
+  font-weight: 610;
+  letter-spacing: -0.024em;
+  margin: 15px 0 4px;
+}
+.card .num {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffffdf;
+}
+.tick {
+  color: #fff;
+}
+dialog::backdrop {
+  background: transparent;
+}
+#finder {
+  position: fixed;
+  inset: 0;
+  color: white;
+  padding: var(--search-inset);
+}
+.panel {
+  --glass-blur: 32px;
+  --glass-saturation: 125%;
+  --glass-tint: rgb(21 22 26 / 62%);
+  --glass-ink: #fff;
+  --glass-solid: #1f2024;
+  width: var(--search-width);
+  height: 100%;
+  padding: 15px 12px;
+  align-items: stretch;
+}
+/* WebKit can omit the backdrop blur when compositing a modal. Keep the
+   film visible and suppress competing labels only under the search pane. */
+@supports (-webkit-backdrop-filter: blur(1px)) or (not (backdrop-filter: blur(1px))) {
+  body:has(#finder[open]) header {
+    --edge: calc(var(--search-inset) + var(--search-width));
+    mask-image: linear-gradient(90deg, transparent calc(var(--edge) - 6px), black var(--edge));
+  }
+  .panel {
+    --glass-tint: rgb(21 22 26 / 78%);
+  }
+}
+.searchRow {
+  gap: 10px;
+  padding: 0 2px 13px;
+}
+.close {
+  background: #ffffff21;
+}
+.close:hover {
+  background: #ffffff38;
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.4;
+}
+#backdrop,
+.face {
+  container-type: size;
+}
+#toast {
+  position: fixed;
+  bottom: calc(22px + var(--nav-space));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #282a30eb;
+  border-radius: 28px;
+  padding: 14px 22px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.on {
+  opacity: 1;
+}
+@media (max-width: 920px) {
+  .info {
+    max-width: 88%;
+  }
+  #stage {
+    min-height: 50svh;
+  }
+}
+@media (max-width: 620px) {
+  #expand {
+    display: none;
+  }
+  .info {
+    max-width: 100%;
+  }
+  #stage {
+    min-height: max(392px, 49svh);
+    padding: 90px var(--side) 46px;
+  }
+  #backdrop img {
+    object-position: 63% 30%;
+  }
+  h1,
+  h1.long {
+    font-size: clamp(34px, 9vw, 45px);
+  }
+  .card strong {
+    font-size: 15px;
+    margin-top: 12px;
+  }
+  .card .num {
+    font-size: 12px;
+  }
+  .context {
+    font-size: 16px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  #play {
+    font-size: 15px;
+    padding: 0 20px;
+    height: 46px;
+  }
+  .actions .circle {
+    width: 46px;
+  }
+  .badge {
+    font-size: 11px;
+    bottom: 6px;
+    right: 6px;
+  }
+  #meta {
+    gap: 13px;
+    font-size: 14px;
+  }
+  .panel {
+    padding: 13px 9px;
+  }
+  .searchRow {
+    gap: 8px;
+  }
+}
+@media (max-width: 365px) {
+  .actions {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .badge,
+  #toast {
+    background: #222328;
+    backdrop-filter: none;
+  }
+  .info {
+    background: var(--base);
+    padding: 14px;
+    border-radius: 20px;
+  }
+  .info::before {
+    display: none;
+  }
+  .card:focus-visible,
+  nav button:focus-visible,
+  #play:focus-visible,
+  input:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .art {
+    transform: none !important;
+    scale: 1 !important;
+  }
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.notice {
+  text-align: center;
+  color: #f2f2f7;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.5;
+  text-shadow: 0 1px 5px black;
+}
+.notice a, #movieDetails a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.notice a:hover, #movieDetails a:hover {
+  color: white;
+}
+#movieDetails a {
+  display: inline-block;
+  color: inherit;
+  margin-top: 1.2em;
+}
+#title {
+  position: relative;
+}
+#title > span {
+  display: block;
+}
+#title .outgoing {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+  max-width: none;
+}
+.rating {
+  background: #ffffffde;
+  color: #16171b;
+  font-size: 0.77em;
+  font-weight: 690;
+  line-height: 1.3;
+  padding: 2px 6px;
+  text-shadow: none;
+}
+.searchRow {
+  justify-content: flex-end;
+}
+#movieDetails {
+  flex: 1;
+  padding: 0 12px 14px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.detailHeading {
+  gap: 20px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+.poster {
+  width: 30%;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+}
+#movieDetails p {
+  font-size: 16px;
+  line-height: 1.42;
+  color: #fffefc;
+}
+#movieDetails h3 {
+  font-size: 16px;
+  letter-spacing: -0.012em;
+  margin: 20px 0 3px;
+}
+#movieDetails h3 + p {
+  font-size: 15px;
+  color: #f5f5f7db;
+}
+@media (max-width: 620px) {
+  .detailHeading {
+    gap: 14px;
+  }
+}
+@media (max-width: 430px) {
+  #stage:has(#details:not([hidden])) .actions {
+    gap: 7px;
+  }
+  #stage:has(#details:not([hidden])) .circle {
+    width: 40px;
+  }
+  #stage:has(#details:not([hidden])) #play {
+    padding: 0 15px;
+    height: 40px;
+    white-space: nowrap;
+    font-size: 14px;
+  }
+}
+
+#play [data-icon='forward'],
+#play.openShow [data-icon='play'] {
+  display: none;
+}
+#play.openShow [data-icon='forward'] {
+  display: block;
+  order: 1;
+  fill: none;
+  stroke: currentColor;
+  width: 15px;
+}
+#allShows {
+  position: absolute;
+  left: var(--side);
+  width: 48px;
+  pointer-events: auto;
+  color: white;
+}
+#allShows,
+#viewShow {
+  --glass-tint: rgb(15 16 19 / 60%);
+}
+#allShows svg {
+  margin-right: 2px;
+}
+:is(#allShows, #viewShow):focus-visible {
+  outline: none;
+  --glass-display: none;
+  background: #bcdfff;
+  color: #08101b;
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :is(#allShows, #scrollToTop, #viewShow):focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+#viewShow {
+  height: 52px;
+  padding-inline: 24px;
+}
+@media (max-width: 620px) {
+  #viewShow {
+    height: 46px;
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 430px) {
+  .actions:has(#viewShow:not([hidden])) :is(#play, #viewShow) {
+    font-size: 14px;
+    padding-inline: 12px;
+    height: 44px;
+    white-space: nowrap;
+  }
+}
+/* Soften abrupt wheel changes without letting the title trail the rows. */
+@property --ease-fold {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+[data-paged] {
+  /* The first row starts here. Its captions come into view on scroll. */
+  --travel: 0;
+  --depart: 0;
+  --fold: clamp(var(--travel) - 0.08, var(--ease-fold), var(--travel) + 0.08);
+  --peek: min(13dvh, var(--first-art-height, 18svh) * 0.58);
+  --launch: calc(100dvh - var(--nav-space) - var(--first-art-top, 52px) - var(--peek));
+  --intro: var(--launch);
+  --feature-gap: clamp(56px, 8svh, 88px);
+  --pinned: min(var(--launch) - 5svh, clamp(270px, 83dvh - var(--row-height, 35svh), 56svh));
+}
+/* Genre tabs start with the first row already in view. */
+:is([data-viewing='tv'], [data-viewing='movies']) {
+  --intro: var(--pinned);
+}
+#scene:is([data-viewing='tv'], [data-viewing='movies']) #rotation {
+  opacity: calc(1 - var(--depart) * 2);
+  top: calc(var(--line) - 54px);
+  translate: 0 -50%;
+}
+@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
+  #scene:is([data-viewing='tv'], [data-viewing='movies']) #rotation {
+    top: calc(max(14px, env(safe-area-inset-top)) + 22px - 80px * var(--depart));
+  }
+}
+/* The show opens on the full shot. The down control leads to Season 1. */
+[data-viewing='series'] {
+  --intro: calc(100dvh - var(--nav-space));
+  --feature-gap: clamp(64px, 9svh, 96px);
+}
+[data-paged] #browser {
+  padding-top: var(--intro);
+  overflow-anchor: none;
+  overscroll-behavior-y: none;
+}
+[data-paged] #stage {
+  container: feature / size;
+  opacity: clamp(0, 1 - var(--depart) * 1.35, 1);
+  overflow: visible;
+  /* The controls stay outside the scrolling flow. Focusing Play or Mark
+     Watched must never pull a different season into the selection. */
+  position: fixed;
+  inset-inline: 0;
+  top: calc(var(--pinned) - var(--intro));
+  translate: 0 calc(var(--line, var(--intro)) - var(--pinned));
+  z-index: 4;
+  pointer-events: none;
+  height: var(--intro);
+  min-height: 0;
+  align-items: flex-end;
+  padding: 0 var(--side);
+}
+[data-paged] .info {
+  width: 100%;
+  max-width: min(640px, 54vw);
+  --info-gap: calc((1 - var(--fold)) * (var(--feature-gap) - 28px) + 28px);
+  margin-bottom: var(--info-gap);
+  /* Leave room above the moving shelf while the title eases into place. */
+  translate: 0
+    min(
+      var(--info-gap) - 10px,
+      var(--intro) - var(--line, var(--intro)) - (var(--intro) - var(--pinned)) * var(--fold)
+    );
+}
+[data-paged] .info::before {
+  content: none;
+}
+/* Dimming stays anchored to the shot while the title changes size. */
+#scene[data-paged]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(1 - var(--depart));
+  background:
+    linear-gradient(90deg, rgb(3 5 9 / 54%), rgb(3 5 9 / 27%) 32%, transparent 68%),
+    linear-gradient(180deg, rgb(3 5 9 / 20%), transparent 24%, transparent 48%, rgb(3 5 9 / 59%));
+}
+[data-paged] #title {
+  font-size: clamp(32px, calc(5vw - var(--fold) * 1.55vw), 82px);
+  margin: 0 0 calc(23px - var(--fold) * 12px);
+  max-width: 100%;
+}
+[data-paged] #title.long {
+  font-size: clamp(28px, calc(4vw - var(--fold) * 1.4vw), 66px);
+}
+[data-paged] .actions {
+  pointer-events: auto;
+  margin-top: calc(26px - var(--fold) * 10px);
+}
+[data-paged] .context {
+  margin-bottom: 6px;
+}
+#summary {
+  font-size: clamp(16px, 1.38vw, 24px);
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+  font-weight: 470;
+  margin-top: calc((1 - var(--fold)) * 17px);
+  max-height: calc((1 - var(--fold)) * 4.08em);
+  overflow: hidden;
+  text-wrap: balance;
+  max-width: min(39vw, 585px);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  opacity: calc(1 - 2 * var(--ease-fold));
+}
+#rotation {
+  --button-size: 44px;
+  position: absolute;
+  inset-inline: var(--side);
+  justify-content: center;
+  z-index: 3;
+  top: calc(var(--intro) - var(--feature-gap) / 2);
+  height: var(--button-size);
+  pointer-events: none;
+  opacity: clamp(0, 1 - 2 * var(--ease-fold), 1);
+  translate: 0 calc(-50% - var(--ease-fold) * (var(--intro) - var(--pinned)));
+}
+#rotation[inert] {
+  visibility: hidden;
+  transition: visibility 0s 155ms;
+}
+#rotation button {
+  pointer-events: auto;
+  height: var(--button-size);
+  border-radius: 50%;
+}
+#rotation .circle {
+  width: var(--button-size);
+}
+#rotation svg {
+  filter: drop-shadow(0 1px 3px #000a);
+}
+#browseEpisodes svg {
+  width: 24px;
+  height: 24px;
+  rotate: 90deg;
+}
+#pauseFeature {
+  position: absolute;
+  right: 0;
+}
+#pauseFeature svg {
+  width: 16px;
+  height: 16px;
+}
+#pauseFeature [data-icon='play'] {
+  fill: currentColor;
+  stroke: none;
+}
+#positions {
+  gap: 0;
+}
+#positions .position {
+  width: 26px;
+  flex: none;
+  border-radius: 999px;
+  background: transparent;
+}
+#positions .indicator {
+  display: block;
+  height: 8px;
+  width: 8px;
+  background: rgb(255 255 255 / 43%);
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0004;
+  transition:
+    scale 220ms ease,
+    background-color 180ms;
+}
+#positions .position:hover .indicator {
+  background: rgb(255 255 255 / 76%);
+}
+#positions [aria-current='true'] .indicator {
+  scale: 1.15;
+  background: white;
+}
+#positions button:focus-visible {
+  outline-offset: -3px;
+  outline-width: 2px;
+}
+#homeRows {
+  --covered: 0px;
+  --bottom: calc(100dvh - var(--line) - var(--nav-space));
+  --fade: calc(min(3.5dvh, var(--peek) * 0.35) + var(--fold) * 5dvh);
+  --edge-fade: calc(var(--shelf-height, 50dvh) * 0.38 * var(--depart));
+  --intro-weight: calc(1 - var(--depart));
+  position: relative;
+  z-index: 3;
+  flex: none;
+  /* Keep the mask defined through the entire stack. With both top stops
+     above the first row, Firefox can otherwise discard the visible fade. */
+  mask-image: linear-gradient(
+    transparent calc(var(--covered) + min(3dvh, 32px) * var(--intro-weight)),
+    black calc(var(--covered) + min(6dvh, 64px) * var(--intro-weight) + var(--edge-fade)),
+    black calc(var(--bottom) - var(--fade) * var(--intro-weight) - var(--edge-fade)),
+    transparent var(--bottom),
+    transparent 100%
+  );
+}
+@media (forced-colors: active) {
+  nav button[aria-pressed='true'],
+  .lens[aria-pressed='true'],
+  #positions button[aria-current='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  #positions .indicator {
+    background: ButtonText;
+  }
+}
+/* Filter the still directly. WebKit can skip a masked backdrop filter during
+   picture changes. Overscan keeps the blur from sampling black at the edges. */
+[data-paged] #backdrop {
+  --softness: calc(28px * var(--depart));
+  inset: calc(-2 * var(--softness));
+  /* Keep captions and artwork credits readable over bright publicity photos. */
+  filter: blur(var(--softness)) brightness(calc(1 - .22 * var(--depart) - .36 * var(--credits, 0)));
+}
+#scene[data-paged]::after {
+  content: '';
+  position: absolute;
+  inset: max(-115px - 8svh, var(--line, var(--intro)) - 115px) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(1 - var(--depart));
+  background: linear-gradient(rgb(6 7 10 / 47%), rgb(6 7 10 / 78%));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  mask-image: linear-gradient(transparent, black calc(115px + 8svh));
+}
+.homeRow {
+  position: relative;
+  min-height: var(--shelf-height);
+  padding: 0 var(--side);
+  margin: 0;
+}
+/* Leave the first shelf anchored to the preview. Give shorter shelves
+   equal breathing room above and below their artwork. */
+.homeRow:not(:first-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+}
+.homeRow:not(:first-child) :is(h2:first-child, #toTop) {
+  grid-area: 1 / 1;
+}
+.homeRow:not(:first-child) #toTop {
+  position: static;
+  place-self: center end;
+}
+#toTop {
+  display: none;
+  position: absolute;
+  right: var(--side);
+  top: 0;
+  height: clamp(30px, 2.5vw, 45px);
+  gap: 6px;
+  background: transparent;
+  font-size: clamp(14px, 1.1vw, 18px);
+  text-shadow: 0 1px 5px #000b;
+}
+#toTop svg {
+  width: 15px;
+  height: 15px;
+  rotate: 90deg;
+}
+#toTop:hover {
+  text-decoration: underline;
+}
+.homeRow:not([data-active]) #toTop {
+  visibility: hidden;
+}
+.homeRow h2 {
+  font-size: clamp(23px, 2vw, 38px);
+  text-shadow:
+    0 2px 8px #000b,
+    0 1px 2px #000b;
+}
+.categoryLink {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  gap: 0.2em;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  text-align: left;
+  background: transparent;
+}
+/* Enlarge the touch target without moving the first line of artwork. */
+.categoryLink::after {
+  content: '';
+  position: absolute;
+  inset: 50% -8px auto;
+  height: max(100%, 44px);
+  transform: translateY(-50%);
+}
+.categoryLink svg {
+  width: 0.83em;
+  height: 0.83em;
+  stroke-width: 3.2;
+  opacity: 0.65;
+  flex: none;
+  transition:
+    opacity 150ms,
+    translate 180ms ease-out;
+}
+.categoryLink:hover {
+  background: transparent;
+}
+.categoryLink:focus-visible {
+  outline: none;
+}
+.categoryLink:focus-visible svg {
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 0.1em white;
+  color: var(--base);
+}
+@media (forced-colors: active) {
+  .categoryLink:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+.categoryLink:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .categoryLink:is(:hover, :focus-visible) svg {
+    translate: 2px 0;
+  }
+}
+.rowTrack {
+  --card-gap: clamp(16px, 1.6vw, 34px);
+  display: flex;
+  gap: var(--card-gap);
+  padding: 18px var(--side) clamp(21px, 3svh, 48px);
+  margin-inline: calc(-1 * var(--side));
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--side);
+  scroll-snap-type: x proximity;
+}
+
+/* Full categories keep the shelf's artwork and gain vertical space for browsing. */
+body:has(#categoryPage[open]) #scene {
+  filter: blur(36px);
+}
+#categoryPage {
+  inset: 0;
+  height: 100dvh;
+  color: white;
+  background: rgb(12 13 16 / 84%);
+}
+#categoryPage[open] {
+  display: flex;
+  flex-direction: column;
+}
+.categoryHeading {
+  flex: none;
+  gap: clamp(14px, 1.4vw, 26px);
+  padding: max(env(safe-area-inset-top), clamp(16px, 4.5svh, 60px)) var(--side)
+    clamp(4px, 1svh, 12px);
+}
+#categoryTitle {
+  margin: 0;
+  font-size: clamp(24px, 2.7vw, 48px);
+  line-height: 1.1;
+}
+#categoryBack {
+  color: white;
+  --glass-tint: rgb(255 255 255 / 9%);
+}
+#categoryBack svg {
+  margin-right: 2px;
+}
+#categoryScroll {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(18px, 3svh, 36px) var(--side) max(env(safe-area-inset-bottom), 44px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#categoryGrid {
+  --gap: clamp(14px, 1.6vw, 32px);
+  --tile: clamp(160px, 13vw, 260px);
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile), (100% - var(--gap)) / 2), 1fr));
+  gap: clamp(24px, 2.3vw, 44px) var(--gap);
+}
+#categoryGrid:not([data-layout='poster']) {
+  --tile: clamp(220px, 20vw, 380px);
+}
+#categoryGrid .card {
+  scroll-margin-block: 18px;
+}
+#categoryGrid .card strong {
+  margin-top: 10px;
+  font-size: clamp(14px, 1.25vw, 22px);
+  white-space: normal;
+  text-wrap: pretty;
+}
+#categoryGrid .num {
+  font-size: clamp(12px, 1.05vw, 16px);
+}
+@media (max-width: 600px) {
+  #categoryGrid .choiceCopy {
+    font-size: clamp(10px, 6.3cqw, 13px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body:has(#categoryPage[open]) #scene {
+    filter: none;
+  }
+  #categoryPage {
+    background: var(--base);
+  }
+}
+/* Retain the heading and keyboard path while the first cards come into focus. */
+#homeRows[data-teaser] .homeRow:first-child .rowTrack {
+  pointer-events: none;
+  filter: blur(calc((1 - var(--travel)) * 1.8px));
+}
+/* Distribute spare space in wide, shallow windows without stretching covers. */
+.rowTrack:has(> .card:nth-child(8)),
+.paired .rowTrack:has(> .card:nth-child(6)) {
+  justify-content: space-between;
+}
+/* Soften the sliver of artwork at either edge without fading it to black. */
+.homeRow::before,
+.homeRow::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: max(0px, var(--side) - 10px);
+  z-index: 1;
+  pointer-events: none;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+.homeRow::before {
+  left: 0;
+}
+.homeRow::after {
+  right: 0;
+  mask-image: linear-gradient(to left, black, transparent);
+}
+.rowTrack .card {
+  flex: 0 0 min(50svh, (100% - 3 * clamp(16px, 1.6vw, 34px)) / 4);
+  scroll-snap-align: start;
+}
+/* Only the first shelf shares the viewport with the large title. */
+.homeRow:first-child .card {
+  scroll-margin-top: var(--pinned);
+}
+/* Leave room for the pinned preview and a full caption below each poster. */
+.rowTrack .posterCard {
+  flex-basis: min(40vw, 20.5svh);
+}
+.posterCard .art {
+  aspect-ratio: 2 / 3;
+  --radius: clamp(10px, 1.7svh, 20px);
+}
+.showCard.posterCard .face img {
+  object-position: center 25%;
+}
+.posterCard strong,
+.posterCard .num {
+  /* Leave room for caption shadows on light artwork, even when ellipsized. */
+  margin-inline: -6px;
+  padding-inline: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.posterCard strong {
+  font-size: clamp(14px, 1.95svh, 22px);
+  margin-top: 12px;
+}
+/* Keep each movie's title art separate from the crop. Only the lower
+   portion of the image needs color behind the type. */
+.rowTrack .card.choiceCard {
+  flex-basis: min(38svh, (100% - 3 * clamp(16px, 1.6vw, 34px)) / 4);
+}
+.choiceCard .art {
+  aspect-ratio: 1;
+}
+.choiceBackdrop {
+  object-position: center;
+}
+.choiceCopy {
+  position: absolute;
+  inset: 0;
+  justify-content: flex-end;
+  padding: 6cqw;
+  gap: 2.4cqw;
+  background: linear-gradient(
+    transparent 32%,
+    rgb(10 14 21 / 34%) 54%,
+    rgb(10 14 21 / 88%) 83%,
+    rgb(10 14 21)
+  );
+  text-shadow: 0 1px 4px #0005;
+  font-size: clamp(12px, 4.65cqw, 21px);
+  line-height: 1.17;
+  letter-spacing: -0.015em;
+}
+.choiceTitle {
+  font-size: clamp(19px, 10cqw, 40px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin-bottom: 1.5cqw;
+}
+.choiceMeta {
+  color: #ffffffeb;
+  font-weight: 480;
+}
+@media (max-width: 920px) {
+  /* Tracks can fill the gutter here. Stay inside the last row's 9% fade. */
+  #scrollToTop {
+    bottom: clamp(3px, 9svh - 47px, 16px);
+  }
+  [data-paged] {
+    --pinned: clamp(min(270px, 42svh), 83dvh - var(--row-height, 35svh), 56svh);
+  }
+  .rowTrack {
+    --ui-lift-scale: 1.05;
+  }
+  [data-paged] .info {
+    max-width: 76vw;
+  }
+  #summary {
+    max-width: 58vw;
+  }
+  .rowTrack .card:not(.posterCard) {
+    flex-basis: min(37vw, 40svh);
+  }
+  .rowTrack .card.choiceCard {
+    flex-basis: min(42vw, 38svh);
+  }
+}
+/* Keep wide thumbnails large enough to show through the fade on tall tablets. */
+@media (min-width: 621px) and (orientation: portrait) {
+  .rowTrack .card:not(.posterCard) {
+    flex-basis: min(60vw, 46svh);
+  }
+  .rowTrack .card.choiceCard {
+    flex-basis: min(54vw, 39svh);
+  }
+}
+@media (max-width: 620px) {
+  [data-paged] {
+    --feature-gap: 68px;
+  }
+  [data-paged] .info {
+    max-width: 100%;
+    --info-gap: calc(46px * (1 - var(--fold)) + 22px);
+  }
+  #summary {
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .rowTrack .card:not(.posterCard) {
+    flex-basis: min(61vw, 40svh);
+  }
+  .rowTrack .card.choiceCard {
+    flex-basis: min(72vw, 38svh);
+  }
+  .rowTrack {
+    padding-top: 16px;
+  }
+}
+/* Each line travels from its own center to the common leading edge.
+   The same scroll fraction drives the synopsis fade and the shelf. */
+@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
+  #scene .info {
+    --center: clamp(0, 1 - 2 * var(--fold, var(--movie-fold, 0)), 1);
+    width: 100%;
+    max-width: 100%;
+  }
+  #scene:is([data-viewing='tv'], [data-viewing='movies']) .info {
+    --center: max(0, 1 - 2 * var(--depart));
+  }
+  .info > * {
+    position: relative;
+    left: calc(50% * var(--center));
+    translate: calc(-50% * var(--center)) 0;
+  }
+  #scene[data-paged]::before {
+    background: linear-gradient(
+      180deg,
+      #03050940,
+      transparent 18%,
+      #03050926 32%,
+      #030509bd 76%,
+      #030509eb
+    );
+  }
+  [data-viewing='series'] .info:has(#context[hidden]) #title {
+    text-align: center;
+    font-size: clamp(32px, min(10vw, 6svh), 48px);
+  }
+
+  #summary {
+    text-align: center;
+    max-width: min(100%, 460px);
+    color: #ffffffd9;
+  }
+  #scene:not([data-paged]) .info::before {
+    right: calc(-1 * var(--side));
+    mask-image: radial-gradient(ellipse 78% 49% at 50% 50%, black 24%, transparent);
+  }
+}
+@container feature (max-height: 510px) {
+  [data-paged] #summary {
+    -webkit-line-clamp: 2;
+    max-height: calc((1 - var(--fold)) * 2.72em);
+    margin-top: calc((1 - var(--fold)) * 10px);
+  }
+  [data-paged] #title {
+    margin-bottom: 10px;
+  }
+  [data-paged] .actions {
+    margin-top: 16px;
+  }
+}
+@container feature (max-height: 370px) {
+  [data-paged] #summary {
+    display: none;
+  }
+}
+@media (max-height: 670px) and (orientation: landscape) {
+  .rowTrack .posterCard {
+    flex-basis: min(40vw, 17.5svh);
+  }
+}
+@media (max-height: 640px) {
+  [data-paged] header {
+    padding-block: 12px;
+  }
+  [data-paged] #summary {
+    -webkit-line-clamp: 2;
+    max-height: calc((1 - var(--fold)) * 2.72em);
+  }
+  [data-paged] #title {
+    font-size: 28px;
+  }
+  [data-paged] .info {
+    max-width: 82vw;
+  }
+}
+/* A phone in landscape still needs a complete row and a working preview. */
+@media (max-height: 550px), (max-height: 600px) and (min-aspect-ratio: 2/1) {
+  #scene:not([data-paged]) #stage {
+    min-height: min-content;
+    padding-block: 96px 36px;
+  }
+  [data-paged] {
+    --feature-gap: 54px;
+    --pinned: clamp(144px, 89dvh - var(--row-height, 39svh), 56svh);
+  }
+  [data-paged] header {
+    padding: 8px var(--side);
+    justify-content: flex-end;
+  }
+  [data-paged] #allShows {
+    width: 38px;
+  }
+  [data-paged] nav button {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  [data-paged] nav .circle {
+    width: 32px;
+    padding: 0;
+  }
+  [data-paged] .info {
+    --info-gap: calc(16px + (1 - var(--fold)) * 38px);
+    max-width: min(52vw, 100% - 38px);
+  }
+  [data-paged] #title {
+    font-size: clamp(18px, 5svh, 25px);
+    margin-bottom: 6px;
+    max-width: 43vw;
+  }
+  [data-paged] :is(.context, #meta) {
+    font-size: 13px;
+    gap: 10px;
+  }
+  [data-paged] #summary {
+    display: none;
+  }
+  [data-paged] .actions {
+    gap: 8px;
+    margin-top: 10px;
+  }
+  [data-paged] .actions .circle {
+    width: 38px;
+  }
+  [data-paged] #play {
+    height: 38px;
+    padding: 0 15px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  [data-paged] #viewShow {
+    height: 38px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+  #toTop {
+    height: 24px;
+    font-size: 13px;
+  }
+  #rotation {
+    --button-size: 34px;
+  }
+  .homeRow h2 {
+    font-size: 18px;
+  }
+  .rowTrack {
+    padding-block: 12px 20px;
+  }
+  .rowTrack .card:not(.posterCard) {
+    flex-basis: min(43svh, (100% - 3 * clamp(16px, 1.6vw, 34px)) / 4);
+  }
+  .rowTrack .card.choiceCard {
+    flex-basis: min(38vw, 35svh);
+  }
+  .choiceCopy {
+    font-size: clamp(10px, 6.3cqw, 13px);
+  }
+  .choiceMeta .tick:not(:empty) {
+    display: block;
+  }
+  .rowTrack .posterCard {
+    flex-basis: min(40vw, 16.25svh);
+  }
+  .rowTrack .card strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    margin: 7px 0 2px;
+  }
+  .rowTrack .card .num {
+    font-size: 12px;
+  }
+}
+@media (max-height: 410px) {
+  .rowTrack {
+    padding-block: 8px 10px;
+  }
+  [data-paged] .context {
+    display: none;
+  }
+  [data-paged] #title.long {
+    white-space: nowrap;
+    font-size: 16px;
+    max-width: 100%;
+  }
+}
+@media (max-height: 350px) {
+  [data-paged] #title.long {
+    font-size: 15px;
+  }
+}
+
+/* The same tabs float above the home indicator on compact displays.
+   Keep Back at the top of a show and leave the picture full bleed. */
+@media (max-width: 760px),
+  (max-width: 920px) and (orientation: portrait),
+  (max-width: 920px) and (max-height: 550px) {
+  :root {
+    --tab-height: clamp(54px, 15.35vw, 62px);
+    --tab-inset: max(12px, env(safe-area-inset-bottom));
+    --nav-space: calc(var(--tab-height) + var(--tab-inset) + 8px);
+  }
+  #scene header {
+    inset: auto 0 var(--tab-inset);
+    padding: 0 16px;
+    justify-content: center;
+  }
+  #scrollToTop {
+    display: none;
+  }
+  #toTop {
+    display: flex;
+  }
+  @media (max-width: 370px) {
+    #toTop {
+      width: 44px;
+      justify-content: flex-end;
+    }
+    #toTop span {
+      display: none;
+    }
+    #toTop svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+  #allShows {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(var(--side), env(safe-area-inset-left));
+    width: 44px;
+  }
+  nav {
+    --search-space: calc(var(--tab-height) + 9px);
+    --glass-contrast: 0.9;
+    --glass-brightness: 0.55;
+    width: min(345px, 100% - var(--search-space));
+    height: var(--tab-height);
+    margin-right: var(--search-space);
+    padding: 4px;
+    gap: 0;
+  }
+  #scene nav button[aria-pressed] {
+    flex: 1 1 0;
+    height: 100%;
+    padding: 0;
+    gap: 2px;
+    font-size: clamp(10.5px, 2.9vw, 12px);
+    line-height: 1.1;
+    letter-spacing: 0;
+  }
+  nav button[aria-pressed] svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.8;
+  }
+  .wordmark {
+    width: 34px;
+    height: 34px;
+    top: 0;
+  }
+  .wordmark::before {
+    aspect-ratio: 1;
+    clip-path: none;
+    mask: url('./favicon.png') center / contain no-repeat;
+  }
+  #search {
+    --glass-display: block;
+    --glass-tint: rgb(15 16 19 / 60%);
+    position: absolute;
+    left: calc(100% + 9px);
+    width: var(--tab-height);
+    height: var(--tab-height);
+  }
+  #search:focus-visible {
+    --glass-display: none;
+  }
+  #search svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2.4;
+  }
+  #scene:not([data-paged]) #stage {
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  [data-paged] {
+    --pinned: min(52svh, 100dvh - var(--nav-space) - var(--row-height, 35svh) - 8svh);
+  }
+}
+@media (max-width: 760px) and (max-height: 640px), (max-width: 920px) and (max-height: 550px) {
+  [data-paged] {
+    --pinned: min(52svh, 100dvh - var(--nav-space) - var(--row-height, 35svh) - 2svh);
+  }
+  #homeRows {
+    --fade: 2svh;
+  }
+  @media (orientation: landscape) {
+    [data-viewing='series'] .info {
+      margin-left: calc(54px * var(--fold));
+    }
+  }
+}
+@media (max-width: 920px) and (max-height: 550px) {
+  :root {
+    --tab-height: 50px;
+    --tab-inset: max(6px, env(safe-area-inset-bottom));
+  }
+  #scene nav button[aria-pressed] {
+    flex-direction: row;
+    gap: 5px;
+  }
+  nav button[aria-pressed] svg {
+    width: 18px;
+    height: 18px;
+  }
+  [data-paged] .info {
+    --info-gap: calc(54px - var(--fold) * 46px);
+  }
+  [data-paged] .actions {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 920px) and (max-height: 355px) {
+  .rowTrack .card.choiceCard {
+    flex-basis: min(38vw, 31svh);
+  }
+  .rowTrack .posterCard .num {
+    display: none;
+  }
+}
+
+/* Keep both landscape categories in focus without linking their horizontal offsets. */
+.paired .rowTrack {
+  --line-padding: clamp(6px, 1.5svh, 18px);
+  padding-block: var(--line-padding) calc(2 * var(--line-padding));
+}
+@media (min-width: 1100px) and (orientation: landscape) {
+  .paired .rowTrack .landscapeCard {
+    flex-basis: min(34svh, (100% - 4 * var(--card-gap)) / 5);
+  }
+}
+.paired .card strong,
+.paired .card .num {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.paired .card strong {
+  font-size: clamp(14px, 1.25vw, 22px);
+  margin: 8px 0 2px;
+}
+@media (orientation: portrait) {
+  .paired .rowTrack .landscapeCard {
+    flex-basis: min(60vw, 26svh);
+  }
+}
+@media (max-height: 550px) {
+  .paired .rowTrack {
+    --line-padding: 5px;
+  }
+  .paired .rowTrack .landscapeCard {
+    flex-basis: min(60vw, 28svh);
+  }
+  .paired .card strong {
+    margin-block: 5px 1px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #scene[data-paged]::after {
+    display: none;
+  }
+  #homeRows {
+    background: var(--base);
+  }
+  #rotation button {
+    background: var(--base);
+  }
+}
+
+/* A movie has one continuous shot. Keep the copy low and the cast opposite
+   the play action so the center of the frame stays free. */
+[data-viewing='movie'] {
+  --side: clamp(22px, 3.5vw, 84px);
+  --movie-bottom: calc(var(--nav-space) + clamp(24px, 4.5svh, 70px));
+}
+[data-viewing='movie']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #030508dc, #03050866 30%, transparent 66%),
+    radial-gradient(ellipse 63% 76% at bottom left, #030508ae, transparent);
+}
+#scene[data-viewing='movie'] #stage {
+  min-height: 100%;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-block: max(100px, 14svh) var(--movie-bottom);
+}
+[data-viewing='movie'] .info {
+  width: clamp(370px, 34vw, 630px);
+}
+[data-viewing='movie'] .info::before {
+  content: none;
+}
+[data-viewing='movie'] #title {
+  margin: 0 0 clamp(14px, 2svh, 28px);
+}
+[data-viewing='movie'] #meta {
+  gap: 9px;
+  font-size: clamp(15px, 1.16vw, 22px);
+  font-weight: 600;
+}
+[data-viewing='movie'] .rating {
+  color: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+  padding: 0 4px;
+}
+[data-viewing='movie'] #summary {
+  opacity: 1;
+  max-height: none;
+  max-width: 100%;
+  margin-top: 12px;
+  font-size: clamp(15px, 1.12vw, 21px);
+  line-height: 1.4;
+  color: #ffffffd9;
+  font-weight: 440;
+  text-wrap: pretty;
+  -webkit-line-clamp: 3;
+}
+#movieFacts {
+  margin-top: 12px;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 560;
+  color: #ffffffcf;
+}
+#movieCredits {
+  max-width: min(24vw, 390px);
+  font-size: clamp(14px, 1vw, 19px);
+  line-height: 1.4;
+  text-shadow: 0 1px 6px #0009;
+  text-wrap: pretty;
+}
+#movieCredits span {
+  color: #ffffffb8;
+}
+[data-viewing='movie'] .actions {
+  margin-top: clamp(18px, 2.8svh, 36px);
+}
+[data-viewing='movie'] #play {
+  min-width: 130px;
+}
+[data-viewing='movie'] #rotation {
+  top: calc(clamp(16px, 3.5svh, 42px) + 4px);
+  translate: none;
+  opacity: 1;
+}
+[data-viewing='movie'] #pauseFeature {
+  background: #12131755;
+  box-shadow: inset 0 0 0 1px #ffffff85;
+}
+@media (max-width: 760px),
+  (max-width: 920px) and (orientation: portrait),
+  (max-width: 920px) and (max-height: 550px) {
+  [data-viewing='movie'] #rotation {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  #scene[data-viewing='movie'] #stage {
+    padding-top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+  }
+}
+@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
+  #movieCredits {
+    display: none;
+  }
+  [data-viewing='movie']::before {
+    background: linear-gradient(0deg, #030508f5 4%, #030508a8 38%, transparent 75%);
+  }
+  [data-viewing='movie'] #summary {
+    max-width: min(100%, 445px);
+  }
+  [data-viewing='movie'] #meta {
+    font-size: clamp(13px, 3.6vw, 16px);
+  }
+}
+@media (max-height: 550px) {
+  [data-viewing='movie'] {
+    --movie-bottom: calc(var(--nav-space) + 12px);
+  }
+  [data-viewing='movie'] #title,
+  [data-viewing='movie'] #summary,
+  #movieFacts,
+  [data-viewing='movie'] .actions {
+    margin-block: 4px;
+  }
+  [data-viewing='movie'] #summary {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* Title images have wildly different aspect ratios. Fit both limits
+   without stretching them or pushing the action row out of the feature. */
+#title > img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(36vw, 540px);
+  max-height: calc(16svh - 5svh * var(--fold, 0));
+  filter: drop-shadow(0 3px 9px #0006);
+}
+.art img.choiceLogo {
+  width: auto;
+  height: auto;
+  max-width: 82%;
+  max-height: 28%;
+  margin-bottom: 2cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px #0006);
+}
+#backdrop img[data-id='dune'] {
+  object-position: 72% center;
+}
+@media (max-width: 760px), (max-width: 920px) and (orientation: portrait) {
+  #title > img {
+    max-width: calc(66vw - 12vw * var(--fold, 0));
+    max-height: calc(13svh - 4svh * var(--fold, 0));
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  #backdrop img {
+    object-position: center;
+    height: 68%;
+    mask-image: linear-gradient(black 63%, transparent);
+  }
+  #backdrop img[data-id='dune'],
+  #backdrop img[data-id='interstellar'] { object-position: 81% center; }
+  #backdrop img[data-id='barbie'],
+  #backdrop img[data-id='arrival'],
+  #backdrop img[data-id='wild-robot'] { object-position: 72% center; }
+  #scene:is([data-viewing='tv'],[data-viewing='movies']) #backdrop img {
+    height: 54%;
+  }
+}
+#player .stills img.cover {
+  object-fit: contain;
+  background: #101114;
+}

@@ -49,6 +49,9 @@ export const sliderCSS = `
   width:12px; height:12px; border:0; background:var(--fill,currentColor); border-radius:50%; transform:translateZ(0)
 }
 :where([data-view="Slider"]:is(:hover,:focus-visible,:active))::-webkit-slider-thumb { transform:scale(1.2) }
+/* Keep the native hit area and the track's fill stop fixed while revealing the thumb. */
+:where([data-ui-slider-thumb="onInteraction"]:not(:hover,:focus-visible,:active))::-webkit-slider-thumb { opacity:0 }
+:where([data-ui-slider-thumb="onInteraction"]:not(:hover,:focus-visible,:active))::-moz-range-thumb { opacity:0 }
 @supports (clip-path:shape(from 0 0,line to 0 1px,close)) {
   :where([data-view="Slider"])::-webkit-slider-runnable-track {
     --ui-slider-inset:calc(${shoulder} + 7.2px);

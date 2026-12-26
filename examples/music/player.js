@@ -15,13 +15,14 @@ function controls(kind, actions) {
     HStack({ class:"transport" },
       button("shuffle","Shuffle",full?23:18),
       button("previous","Previous track",full?38:23),
-      button("play","Play",full?35:29),
+      button("play","Play",full?35:22),
       button("next","Next track",full?38:23),
       button("repeat","Repeat",full?23:18),
     ),
     HStack({ class:"timeline" },
       Text({ as:"time" }, "0:00"),
-      Slider({ id:kind + "-seek", step:.1, min:0, value:0, "aria-label":"Playback position" }, actions.seek),
+      Slider({ id:kind + "-seek", step:.1, min:0, value:0, "aria-label":"Playback position",
+        thumbVisibility:full ? "always" : "onInteraction" }, actions.seek),
       Text({ as:"time" }),
     ),
   );
@@ -180,7 +181,7 @@ export function attachPlayer(transport, onPlayback) {
   function playing() {
     const active = !audio.paused && !audio.ended;
     for (const button of all(".play")) {
-      symbolTransition(button, icon(active ? "pause":"play",button.id === "full-play" ? 35 : 29));
+      symbolTransition(button, icon(active ? "pause":"play",button.id === "full-play" ? 35 : 22));
       button.ariaLabel = active ? "Pause":"Play";
     }
     const featured = active && id === 0;
@@ -197,7 +198,7 @@ export function attachPlayer(transport, onPlayback) {
       for (const label of all("[data-title]")) contentTransition(label,track.title,{type:"slide"});
       for (const label of all("[data-artist]")) contentTransition(label,track.artist);
       $("#miniOpen").ariaLabel = "Open Now Playing, " + track.title + " by " + track.artist;
-      document.title = track.title + " — Coda";
+      document.title = track.title + " · Coda";
       buildLyrics(track);
       updateTime();
     }

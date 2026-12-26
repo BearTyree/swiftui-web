@@ -1,0 +1,230 @@
+/* Fade the scene and search in sync. A live blur on the scene avoids
+   compositing a second glass material after the dialog is already visible. */
+#scene,
+#categoryPage,
+#searchPage {
+  transition-duration: 210ms;
+  transition-timing-function: cubic-bezier(0.22, 0.65, 0.28, 1);
+}
+#scene {
+  transition-property: filter, --ease-fold;
+  transition-duration: 210ms, 155ms;
+}
+#categoryPage {
+  transition-property: filter;
+}
+body.searching #scene,
+body.searching #categoryPage {
+  filter: blur(26px);
+}
+#searchPage {
+  transition-property: opacity;
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  padding: 0;
+  color: white;
+  background: rgb(12 13 17 / 62%);
+  opacity: 0;
+}
+#searchPage[open] {
+  display: flex;
+  flex-direction: column;
+}
+body.searching #searchPage {
+  opacity: 1;
+}
+#searchPage::backdrop {
+  background: transparent;
+}
+#searchPage .searchBar {
+  --gap: clamp(8px, 1.3vw, 24px);
+  position: relative;
+  flex: none;
+  justify-content: center;
+  margin: max(env(safe-area-inset-top), clamp(23px, 5.5svh, 72px)) var(--side)
+    clamp(16px, 3.5svh, 44px);
+  gap: var(--gap);
+}
+#searchPage .searchField {
+  height: clamp(52px, 4.65vw, 72px);
+  width: min(59vw, 840px);
+  padding: 0 11px 0 clamp(16px, 1.6vw, 28px);
+  gap: 12px;
+  color: white;
+  background: rgb(255 255 255 / 16%);
+}
+#searchPage .searchField:focus-within {
+  background: rgb(255 255 255 / 23%);
+}
+#searchPage .searchField > svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  flex: none;
+}
+#searchPage input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  font-size: clamp(19px, 1.7vw, 27px);
+  font-weight: 490;
+  letter-spacing: -0.025em;
+  color: inherit;
+  background: none;
+  outline: none;
+}
+#searchPage input::placeholder {
+  color: #ffffffca;
+}
+#searchPage input::-webkit-search-cancel-button {
+  display: none;
+}
+#searchPage .cancelSearch {
+  position: absolute;
+  left: calc(50% + min(29.5vw, 420px) + var(--gap));
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: clamp(16px, 1.22vw, 20px);
+  font-weight: 540;
+  letter-spacing: -0.015em;
+}
+#searchPage .clearSearch {
+  width: 36px;
+  background: #ffffff24;
+}
+#searchPage .clearSearch svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5;
+}
+#searchPage :is(.clearSearch, .cancelSearch):focus-visible {
+  background: white;
+  color: #16181a;
+  outline: none;
+}
+#searchPage .searchStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#searchResults {
+  flex: 1;
+  min-height: 0;
+  padding: 16px var(--side) max(env(safe-area-inset-bottom), 46px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#searchResults section:not([hidden]) ~ section {
+  margin-top: clamp(32px, 4.2vw, 70px);
+}
+#searchResults h2 {
+  font-size: clamp(23px, 2vw, 34px);
+  letter-spacing: -0.035em;
+  margin: 0 0 clamp(18px, 1.6vw, 26px);
+}
+#searchResults .searchGrid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(26px, 2.6vw, 42px) clamp(16px, 1.65vw, 32px);
+}
+#searchResults .result {
+  min-width: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-direction: column;
+  text-align: left;
+  scroll-margin: 14px;
+  outline: none;
+  white-space: normal;
+  background: none;
+}
+#searchResults .result strong {
+  margin: 12px 0 4px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-size: clamp(15px, 1.3vw, 21px);
+  line-height: 1.17;
+}
+#searchResults .result small {
+  font-size: clamp(13px, 1.07vw, 18px);
+  font-weight: 450;
+  color: #ffffffc9;
+}
+#searchResults .emptySearch {
+  margin: 23svh auto 0;
+  text-align: center;
+}
+#searchResults .emptySearch h2 {
+  margin-bottom: 8px;
+}
+#searchResults .emptySearch p {
+  color: #ffffffce;
+}
+@media (max-width: 990px) {
+  #searchResults .searchGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #searchPage .searchField {
+    width: auto;
+    flex: 1;
+  }
+  #searchPage .cancelSearch {
+    position: static;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 660px) {
+  #searchResults .searchGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #searchPage .searchField {
+    gap: 8px;
+    padding: 0 7px 0 14px;
+    height: 46px;
+  }
+  #searchPage .searchField > svg {
+    width: 19px;
+    height: 19px;
+  }
+  #searchPage .searchBar {
+    margin-bottom: 10px;
+  }
+  #searchPage .cancelSearch {
+    padding: 0 6px;
+  }
+  #searchPage .clearSearch {
+    width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene,
+  #categoryPage,
+  #searchPage {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body.searching #scene,
+  body.searching #categoryPage {
+    filter: none;
+  }
+  #searchPage {
+    background: #111216;
+  }
+  #searchPage .searchField {
+    background: #36383c;
+  }
+  #searchPage :is(.searchField:focus-within, .result:focus-visible) {
+    outline: 2px solid Highlight;
+  }
+}

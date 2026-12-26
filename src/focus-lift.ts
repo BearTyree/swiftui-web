@@ -2,14 +2,19 @@ import { Spring } from "./spring.js";
 import { observeCornerRadius } from "./automatic-corners.js";
 import { drawGlassContour, glassRadii } from "./glass-contour.js";
 
-// Reuse the contour of a clear control, without sampling, blurring or
-// tinting the picture. The measured size excludes the pointer tilt.
 export function bindGlassEdge(surface:HTMLElement) {
   const face = surface.firstElementChild;
   if (!(face instanceof surface.ownerDocument.defaultView!.HTMLElement))
     throw new TypeError("A glass edge needs a positioned artwork face");
-  const edge = surface.ownerDocument.createElement("span");
-  edge.setAttribute("data-ui-artwork-edge","");
+  return bindArtworkEdge(face,surface);
+}
+
+// Reuse the contour of a clear control, without sampling, blurring or
+// tinting the picture. The measured size excludes the pointer tilt.
+export function bindArtworkEdge(face:HTMLElement, lift?:HTMLElement) {
+  const edge = face.ownerDocument.createElement("span");
+  edge.dataset.view = "ArtworkEdge";
+  edge.dataset.uiArtworkEdge = lift ? "lift" : "hairline";
   edge.setAttribute("aria-hidden","true");
   face.append(edge);
   let last = "";
@@ -19,12 +24,12 @@ export function bindGlassEdge(surface:HTMLElement) {
     last = key;
     drawGlassContour(edge,width,height,glassRadii(radii,width,height),
       face.dataset.uiCornerStyle === "circular" ? "circular" : "continuous");
-    surface.style.setProperty("--ui-lift-corners", edge.style.getPropertyValue("--ui-glass-shoulders"));
+    lift?.style.setProperty("--ui-lift-corners", edge.style.getPropertyValue("--ui-glass-shoulders"));
   });
   return {dispose() {
     corners.dispose();
     edge.remove();
-    surface.style.removeProperty("--ui-lift-corners");
+    lift?.style.removeProperty("--ui-lift-corners");
   }};
 }
 
@@ -151,7 +156,7 @@ ${raised}, :where([data-ui-lift-returning]) {
 ${raised} > :where(:only-child)::after { opacity:var(--ui-lift-intensity,1) }
 /* Only the perimeter receives the bevel. A directional reflection on the
    upper left and lower right falls away along the sides. */
-:where([data-ui-focus-lift]:has(> :only-child > [data-ui-artwork-edge]))::before {
+:where([data-ui-focus-lift]:has(> :only-child > [data-ui-artwork-edge="lift"]))::before {
   content:""; position:absolute; inset:1px; pointer-events:none;
   opacity:var(--ui-lift-intensity,1);
   border-radius:var(--ui-lift-corners);
@@ -159,6 +164,8 @@ ${raised} > :where(:only-child)::after { opacity:var(--ui-lift-intensity,1) }
 }
 :where([data-ui-artwork-edge]) {
   position:absolute; inset:0; pointer-events:none;
+}
+:where([data-ui-artwork-edge="lift"]) {
   opacity:var(--ui-lift-intensity,1);
   border-radius:var(--ui-glass-shoulders);
   box-shadow:inset 0 0 2px #0009, inset 0 2px 5px #ffffff38, inset 0 -2px 5px #0004;
@@ -167,6 +174,14 @@ ${raised} > :where(:only-child)::after { opacity:var(--ui-lift-intensity,1) }
   content:""; position:absolute; inset:0;
   clip-path:var(--ui-glass-rim,inset(50%));
   mask-image:var(--ui-edge-light,none);
+}
+/* A fine inset reflection defines the edge of a still image. Keep it
+   independent of the hover light and the shadow of a lifted tile. */
+:where([data-view]:has(> [data-ui-artwork-edge="hairline"])) { position:relative }
+:where([data-ui-artwork-edge="hairline"])::after {
+  background:linear-gradient(155deg,light-dark(#0003,#ffffff48),light-dark(#0002,#ffffff29) 52%,light-dark(#0003,#ffffff3d));
+}
+:where([data-ui-artwork-edge="lift"])::after {
   background:
     radial-gradient(ellipse 63% 76% at calc(14% + var(--ui-lift-x,0)*28%) 0%, #ffffffe6, transparent),
     radial-gradient(ellipse 55% 70% at calc(86% - var(--ui-lift-x,0)*23%) 100%, #ffffffad, transparent),

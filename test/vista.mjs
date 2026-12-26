@@ -250,6 +250,38 @@ test("the strip scrolls independently with wheel, mouse drag and touch", async t
   await check();
 });
 
+test("vertical wheel scrolling is opt-in and releases the page at either edge", async t => {
+  const page = await open(t, 640, 800);
+  const results = await page.evaluate(async () => {
+    const {attachScrollDrag} = await import("/dist/index.js");
+    const row = document.createElement("div");
+    row.style.cssText = "overflow:auto;width:100px;line-height:20px";
+    row.innerHTML = '<div style="width:400px;height:16px"></div>';
+    document.body.append(row);
+    const wheel = options => {
+      const event = new WheelEvent("wheel", {cancelable:true, deltaY:40, ...options});
+      row.dispatchEvent(event);
+      return [event.defaultPrevented, row.scrollLeft];
+    };
+    const native = attachScrollDrag(row);
+    const initial = wheel({});
+    native();
+    const dispose = attachScrollDrag(row, {verticalWheel:true});
+    const values = [initial, wheel({deltaY:-40}), wheel({ctrlKey:true}), wheel({shiftKey:true}),
+      wheel({deltaX:50}), wheel({deltaMode:1, deltaY:2}), wheel({deltaMode:2, deltaY:1}),
+      wheel({deltaY:300}), wheel({}), wheel({deltaY:-40})];
+    row.dir = "rtl";
+    row.scrollLeft = 0;
+    values.push(wheel({}));
+    dispose();
+    values.push(wheel({}));
+    row.remove();
+    return values;
+  });
+  assert.deepEqual(results, [[false,0], [false,0], [false,0], [false,0], [false,0],
+    [true,40], [true,140], [true,300], [false,300], [true,260], [true,-40], [false,-40]]);
+});
+
 test("rapid presses and interrupted page turns keep the title, image and favorite in sync", async t => {
   const page = await open(t, 1280, 820, { reducedMotion: "no-preference" });
   const first = await title(page);

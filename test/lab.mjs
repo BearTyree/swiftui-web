@@ -46,8 +46,12 @@ async function phone(t) {
 test("touch presets redraw the graph and reset restores both the spring and corner shape", async t => {
   const page = await phone(t);
   const curve = () => page.locator("#curve").getAttribute("d");
-  const clip = () => page.locator("#puck").evaluate(el => getComputedStyle(el).clipPath);
-  const initialCurve = await curve(), initialClip = await clip();
+  const surface = page.locator('#puck [data-view="GlassSurface"]');
+  const initialCurve = await curve(), initialClip = await surface.evaluate(el => getComputedStyle(el).clipPath);
+  const waitForClip = (reset) => page.waitForFunction(({ initialClip, reset }) => {
+    const current = getComputedStyle(document.querySelector('#puck [data-view="GlassSurface"]')).clipPath;
+    return current.startsWith("path(") && (current === initialClip) === reset;
+  }, { initialClip, reset });
   assert.match(initialClip, /^path\(/);
   await page.getByText("Bouncy", { exact: true }).tap();
   assert.ok(await page.locator('[value="bouncy"]').isChecked());
@@ -55,12 +59,25 @@ test("touch presets redraw the graph and reset restores both the spring and corn
   const radius = page.locator("#radius");
   await radius.press("ArrowRight");
   assert.equal(await radius.inputValue(), "22");
-  assert.notEqual(await clip(), initialClip);
+  await waitForClip(false);
   await page.locator("#reset").tap();
   assert.ok(await page.locator('[value="snappy"]').isChecked());
   assert.equal(await radius.inputValue(), "21");
   assert.equal(await curve(), initialCurve);
-  assert.equal(await clip(), initialClip);
+  await waitForClip(true);
+});
+
+test("reset restores the values and painted tracks of all three sliders", async t => {
+  const page = await phone(t);
+  const sliders = page.getByRole("slider");
+  const positions = () => sliders.evaluateAll(controls => controls.map(control =>
+    [control.valueAsNumber, control.style.getPropertyValue("--ui-slider-progress")]));
+  const initial = await positions();
+  assert.equal(initial.length, 3);
+  for (const slider of await sliders.all()) await slider.press("End");
+  assert.deepEqual(await positions(), [[1.2,"1"], [.35,"1"], [32,"1"]]);
+  await page.getByRole("button", { name: "Reset" }).tap();
+  assert.deepEqual(await positions(), initial);
 });
 
 test("appearance switches the tile material without losing spring settings and survives reload", async t => {
@@ -69,8 +86,10 @@ test("appearance switches the tile material without losing spring settings and s
   async function checkTheme(theme) {
     assert.ok(await appearance.locator(`input[name="theme"][value="${theme}"]`).isChecked());
     assert.equal(await page.locator("body").getAttribute("data-ui-theme"), theme);
-    const filter = await page.locator("#puck").evaluate(el => getComputedStyle(el).backdropFilter);
-    assert.equal(await page.locator(".rim").isVisible(), theme === "liquidGlass");
+    const surface = page.locator('#puck [data-view="GlassSurface"]');
+    assert.equal(await surface.isVisible(), theme === "liquidGlass");
+    const paint = theme === "classic" ? page.locator("#puck") : surface;
+    const filter = await paint.evaluate(el => getComputedStyle(el).backdropFilter);
     if (theme === "classic") assert.equal(filter, "none");
     else assert.match(filter, /blur\(/);
   }
@@ -121,16 +140,23 @@ test("keyboard movement honors reduced motion and keeps the tile on the resized 
 test("the ruler stays aligned inside the lens during a mouse drag and reduced-motion snap", async t => {
   const page = await phone(t);
   const tile = await page.locator("#puck").boundingBox();
-  const lens = page.locator("#lens");
+  const lens = page.locator('#puck [data-view="ArtworkBackdrop"]');
   async function checkMarker(offset) {
-    // The green stop tick should move under the flat middle as the tile moves.
-    // Its green and red channels differ by more than any gray minor tick.
+    // The clear material diffuses the stop tick. Track its green peak across
+    // the inside of the lens and ignore the reflections along the rim.
     await page.waitForFunction(offset => {
-      const canvas = document.querySelector("#lens");
-      const x = Math.round(canvas.width * (0.5 + offset / 64));
-      const ctx = canvas.getContext("2d");
-      const [r, g, , a] = ctx.getImageData(x, canvas.height / 2, 1, 1).data;
-      return a === 255 && g - r > 24;
+      const canvas = document.querySelector('#puck [data-view="ArtworkBackdrop"]');
+      const { width, height } = canvas;
+      const line = canvas.getContext("2d").getImageData(0, height / 2, width, 1).data;
+      let peak = 0, marker;
+      for (let x = Math.ceil(width / 8); x < width * 7 / 8; x++) {
+        const green = line[4 * x + 1] - line[4 * x];
+        if (line[4 * x + 3] === 255 && green > peak) {
+          peak = green;
+          marker = (x + .5) * 64 / width;
+        }
+      }
+      return peak >= 12 && Math.abs(marker - (32 + offset)) < 2;
     }, offset);
   }
   await checkMarker(0);

@@ -279,6 +279,12 @@ export const glassSurfaceCSS = containerCSS + `
   transform:var(--ui-glass-deformation,none);
   background:var(--glass-tint,#30303385);
 }
+/* Chromium can filter a rectangular backdrop outside the path clip.
+   Bound its sampling layer too, leaving the continuous path in charge
+   of the final edge. Joined surfaces have their own union contour. */
+:where([data-glass] > [data-view="GlassSurface"]) {
+  border-radius:var(--ui-glass-shoulders,0);
+}
 :where([data-view="GlassSurface"])::before,
 :where([data-view="GlassSurface"])::after {
   content:""; position:absolute; inset:0; pointer-events:none;

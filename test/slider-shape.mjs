@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, firefox, webkit } from "playwright";
 
-test("Slider draws continuous track caps and keeps the native thumb round at both endpoints", async t => {
+async function fixture(t, heights, thumbVisibility) {
   const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
   const browser = process.env.BROWSER === "firefox" ? await firefox.launch()
     : process.env.BROWSER === "webkit" ? await webkit.launch()
@@ -20,15 +20,15 @@ test("Slider draws continuous track caps and keeps the native thumb round at bot
     return route.fulfill({ contentType:"text/javascript", path:fileURLToPath(new URL(".." + path, import.meta.url)) });
   });
   await page.goto("http://fixture.test/");
-  await page.evaluate(async () => {
+  await page.evaluate(async ({heights, thumbVisibility}) => {
     const { Slider, mountView } = await import("/dist/index.js");
-    const sliders = [80,2,3,4].map((height,i) => Slider({
-      "aria-label":"Test " + i, min:0, max:100, step:1, value:50,
+    const sliders = heights.map((height,i) => Slider({
+      "aria-label":"Test " + i, min:0, max:100, step:1, value:50, thumbVisibility,
       style:`display:block;width:320px;margin:0 10px;height:${height+18}px;
         --fill:red;--track:lime;--ui-slider-track-height:${height}px`,
     }));
     mountView(document.body,...sliders);
-  });
+  }, {heights, thumbVisibility});
   async function pixels(control) {
     const encoded = (await control.screenshot({animations:"disabled"})).toString("base64");
     return page.evaluate(async encoded => {
@@ -50,9 +50,13 @@ test("Slider draws continuous track caps and keeps the native thumb round at bot
       return { tallest, rail:Array.from({length:h},(_,y)=>green(w-70,y)).filter(g=>g>128).length };
     },encoded);
   }
+  return { page, pixels, sliders:page.getByRole("slider") };
+}
+
+test("Slider draws continuous track caps and keeps the native thumb round at both endpoints", async t => {
+  const {page, pixels, sliders} = await fixture(t, [80,2,3,4]);
   // For the 80pt-high case, measure 35pt in from the trailing end. The
   // continuous shoulder is over a device pixel deeper than a semicircle.
-  const sliders = page.getByRole("slider");
   const thick = await pixels(sliders.first());
   assert.ok(Math.abs(thick.rail - 156) <= 1, "unexpected shoulder thickness " + thick.rail);
   for (const [index,height] of [2,3,4].entries()) {
@@ -70,4 +74,20 @@ test("Slider draws continuous track caps and keeps the native thumb round at bot
     await page.mouse.click(box.x + box.width / 2,box.y + box.height / 2);
     assert.ok(Math.abs(Number(await slider.inputValue()) - 50) <= 1);
   }
+});
+
+test("Slider onInteraction keeps the rail visible and reveals the thumb for pointer and keyboard input", async t => {
+  const {page, pixels, sliders} = await fixture(t, [2], "onInteraction");
+  const slider = sliders.first();
+  assert.deepEqual(await pixels(slider), {tallest:4, rail:4});
+  await slider.hover();
+  assert.ok((await pixels(slider)).tallest >= 15, "thumb hidden on hover");
+  await page.mouse.move(0, 100);
+  assert.deepEqual(await pixels(slider), {tallest:4, rail:4});
+  await page.keyboard.press("Tab");
+  await slider.press("ArrowRight");
+  assert.equal(await slider.inputValue(), "51");
+  assert.ok((await pixels(slider)).tallest >= 15, "thumb hidden on keyboard focus");
+  await slider.blur();
+  assert.deepEqual(await pixels(slider), {tallest:4, rail:4});
 });

@@ -364,6 +364,27 @@ test("changing from compact to regular width keeps the current scroll position",
   assert.ok(await page.locator("#scroller").evaluate(node => node.scrollTop > 0));
 });
 
+test("the desktop player starts its timeline under the cover and reveals volume on demand", async t => {
+  const page = await open(t, {width:946,height:566});
+  const thumb = await page.locator("#thumb").boundingBox();
+  const seek = await page.locator("#mini-seek").boundingBox();
+  assert.ok(Math.abs(thumb.x - seek.x) < 1 && seek.y + seek.height / 2 > thumb.y + thumb.height);
+  const volume = page.locator("#miniVolume input");
+  await page.mouse.move(0,0);
+  await page.locator("#mini-mute").hover();
+  assert.ok((await volume.boundingBox()).width > 60);
+  await page.mouse.move(0,0);
+  await page.locator("#mini-mute").focus();
+  // WebKit on macOS uses Option-Tab to include non-text controls.
+  await page.keyboard.press(isWebKit && process.platform === "darwin" ? "Alt+Tab" : "Tab");
+  assert.equal(await volume.evaluate(control => control === document.activeElement),true);
+  assert.ok((await volume.boundingBox()).width > 60);
+  await volume.press("Home");
+  assert.equal(await volume.inputValue(),"0");
+  await volume.press("ArrowRight");
+  assert.ok(Number(await volume.inputValue()) > 0);
+});
+
 test("the desktop title stays beside transport when the song or column width changes", async t => {
   const page = await open(t);
   const layout = () => page.evaluate(() => {

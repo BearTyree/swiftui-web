@@ -1,8 +1,8 @@
 footer { z-index:5 }
 #dock { gap:5px; align-items:center }
-#dock input { --fill:white; --track:#ffffff50 }
-#dock .trackText>span { color:inherit; opacity:.82 }
-#dock :is(.shuffle,.repeat) { color:#ffffffbf }
+#dock input { --fill:currentColor; --track:color-mix(in srgb,currentColor 24%,transparent) }
+#dock .trackText>span { color:inherit; opacity:.91 }
+#dock :is(.shuffle,.repeat) { color:color-mix(in srgb,currentColor 70%,transparent) }
 #dock [aria-pressed=true], #dock [aria-expanded=true] { color:#8cdaff; background:#ffffff1c; border-radius:50% }
 .miniInfo,#miniOpen,.extras,.transport,.timeline,.volume,.mode,.byline,.playerTop { display:flex; align-items:center; min-width:0 }
 .miniInfo { gap:10px }
@@ -10,7 +10,6 @@ footer { z-index:5 }
 #thumb { width:55px; border-radius:10px }
 .miniFav,.extras button { width:36px; height:40px }
 .extras { justify-content:flex-end; gap:3px }
-#miniVolume { flex:1; max-width:138px; margin-right:11px }
 .volume { gap:4px }
 .transport { justify-content:center; gap:clamp(6px,.9vw,18px) }
 .transport button { width:37px; height:39px }
@@ -71,17 +70,6 @@ footer { z-index:5 }
 #upcoming { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 3px 24px }
 #upcoming .song { gap:6px }
 #upcoming .song>button:not(:first-child) svg { width:18px }
-@media(max-width:1150px){
-  #miniVolume { max-width:105px; margin-right:1px }
-  .extras { gap:0 }
-  #expand { display:none }
-
-}
-@media(max-width:960px){
-  #miniVolume,.miniFav { display:none }
-
-  .transport { gap:4px }
-}
 @media(max-width:760px){
   #fullVolume[data-glass] { --glass-display:none; box-shadow:none }
   #dock { justify-content:space-between; padding:0 10px 0 14px; gap:2px }
@@ -133,35 +121,38 @@ footer { z-index:5 }
 @media(min-width:761px){
   footer { padding:0 var(--pad) calc(9px + var(--safe)); container-type:inline-size }
   #dock {
-    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:16px;
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px;
     border-radius:999px; padding:6px 12px; min-height:54px;
   }
   #miniControls { display:contents }
   #miniControls .transport { grid-area:1/1; justify-content:flex-start; gap:0 }
-  #miniControls button,.extras button { width:31px; height:36px }
+  #miniControls button,.extras button { width:32px; height:36px }
   #miniControls :is(.shuffle,.repeat) { width:24px }
+  #miniControls :is(.previous,.next) { width:30px }
   #miniControls :is(.shuffle,.repeat) svg { width:16px }
   .miniInfo { grid-area:1/2; justify-content:flex-start }
   #miniOpen { gap:8px; min-width:0; width:100%; height:38px }
-  #thumb { width:34px; border-radius:8px }
-  #miniOpen .trackText { padding-bottom:5px; line-height:1.16 }
-  #miniOpen .trackText>strong { font-size:13px; font-weight:630 }
-  #miniOpen .trackText>span { font-size:12px; margin-top:0 }
-  #miniControls .timeline { grid-area:1/2; position:relative; align-self:end; margin:0 4px -5px 42px }
-  #miniControls time,.miniFav { display:none }
-  #mini-seek { height:14px; --ui-slider-track-height:2px }
-  #mini-seek::-webkit-slider-thumb { transform:scale(.45) }
-  #mini-seek:hover::-webkit-slider-thumb { transform:scale(.85) }
+  #thumb { width:34px; border-radius:6px }
+  #miniOpen .trackText { line-height:1.16 }
+  #miniOpen .trackText>strong { font-size:13px; font-weight:680 }
+  #miniOpen .trackText>span { font-size:12px; margin-top:1px; font-weight:510 }
+  #miniControls .timeline { grid-area:1/2; position:relative; align-self:end; margin:0 0 -7px; color:inherit }
+  #miniControls time { display:none }
+  #mini-seek { height:14px; margin:0; --ui-slider-track-height:2px }
   .extras { grid-area:1/3; gap:0 }
-  #miniVolume { order:1; margin:0 6px 0 2px; max-width:110px }
+  .extras svg { width:20px; height:20px }
+  #mini-mute svg { width:23px; height:23px }
   #miniVolume .volume { gap:0 }
-  #miniVolume input { height:27px; --ui-slider-track-height:3px }
-  @container(max-width:680px) {
-    #miniVolume,#expand { display:none }
-    #miniControls button,.extras button { width:31px }
+  #miniVolume input {
+    order:-1; height:28px; width:0; margin:0; opacity:0; pointer-events:none; --ui-slider-track-height:3px;
+    transition:width .22s var(--ui-ease),opacity .16s;
+  }
+  #miniVolume:is(:hover,:has(:focus-visible),:active) input { width:84px; opacity:1; pointer-events:auto }
+  @container(max-width:615px) {
+    .miniFav,#expand { display:none }
   }
   @container(max-width:480px) {
-    #miniControls :is(.repeat,.shuffle), #miniLyrics { display:none }
+    #miniControls :is(.repeat,.shuffle), #miniLyrics, #miniVolume { display:none }
     #dock { gap:8px; padding-inline:7px }
   }
   @container(max-width:340px) {
@@ -246,7 +237,7 @@ footer { z-index:5 }
 @media(min-width:761px) and (max-width:935px) {
   .queue-open { --side:64px; --pad:16px }
   .queue-open #sidebar { padding-inline:6px }
-  .queue-open #sidebar :is(.brand,.navRow,.search) { font-size:0; gap:0; justify-content:center; padding-inline:0 }
+  .queue-open #sidebar :is(.navRow,.search) { font-size:0; gap:0; justify-content:center; padding-inline:0 }
   .queue-open #sidebar .navGroup { visibility:hidden; height:0; margin:13px 0 }
   .queue-open #sidebar .search { position:relative }
   .queue-open #sidebar .search input { position:absolute; opacity:0; inset:0; width:100%; cursor:text }

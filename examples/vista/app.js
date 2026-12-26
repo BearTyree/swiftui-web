@@ -1,6 +1,8 @@
 import {
-  Spring, attachButtonStyle, attachDragGesture, attachGlassEffect, attachMotion,
-  attachPagerMotion, attachPaging, attachRoundedClip, attachSheet, observeEnvironment,
+  Button, Canvas, FullScreenCover, Grid, Group, HStack, Image, Label, ScrollView, Section,
+  Spring, TabBar, Text, TextField, Toolbar, VStack, attachGlassEffect, attachMotion,
+  attachPagerMotion, attachPaging, attachScrollDrag, attachSheet, clipShape, mountView, observeEnvironment,
+  symbolTransition,
 } from "./dist/index.js";
 import { symbol } from "./icons.js";
 
@@ -8,17 +10,88 @@ const $ = selector => document.querySelector(selector);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 observeEnvironment(document.body);
-for (const el of all("[data-symbol]")) symbol(el, el.dataset.symbol);
-for (const button of all("button")) {
-  attachButtonStyle(button, { pressedScale: .91 });
-  if (button.ariaLabel) button.title = button.ariaLabel;
+async function loadPhotos() {
+  const response = await fetch("./photos.json").catch(() => null);
+  const photos = response?.ok ? await response.json().catch(() => null) : null;
+  if (Array.isArray(photos) && photos.length) return photos;
+  await new Promise(retry => {
+    const notice = mountView(document.body, VStack({as: "main", class: "retry", spacing: 12},
+      Text({as: "p", role: "alert"}, "The photo library couldn’t load."),
+      Button("Try again", () => { notice.dispose(); retry(); })));
+  });
+  return loadPhotos();
+}
+const photos = await loadPhotos();
+
+function tool(id, label, name, action, options = {}) {
+  return Button({id, action, title: label, "aria-label": label, pressedScale: .91, ...options}, symbol(name));
 }
 
-const photos = await fetch("./photos.json").then(response => response.json());
+function tab(id, label, name, action, options) {
+  const button = tool(id, label, name, action, options);
+  button.append(Text(label));
+  return button;
+}
+
+function photoSheet(id, heading, ...content) {
+  return FullScreenCover({id, "aria-labelledby": heading},
+    Group({class: "backdrop"}),
+    Section({class: "panel"},
+      Group({class: "handle", "aria-hidden": true}),
+      HStack({class: "bar"},
+        Text({as: "h2", id: heading}),
+        Button({class: "close", "aria-label": "Close", pressedScale: .91}, symbol("close"))),
+      ...content));
+}
+
+// The photo controls share the live, moving image sources below. Each toolbar
+// uses that lens instead of stacking it over the default page material.
+const viewer = Group({as: "main", id: "viewer", "aria-label": "National park photographs", "aria-roledescription": "carousel"},
+  Group({id: "track"},
+    Image({draggable: "false", alt: ""}), $("#opening"), Image({draggable: "false", alt: ""})),
+  Group({class: "shade"}),
+  Grid({as: "header"},
+    TabBar({class: "glass", glass: false, "aria-label": "Photos"},
+      tab("explore", "Explore", "compass", () => select(0), {"aria-current": "page"}),
+      tab("library", "Library", "grid", () => browse("Library"), {"aria-haspopup": "dialog"}),
+      tab("favorites", "Favorites", "heart", () => browse("Favorites"), {"aria-haspopup": "dialog"})),
+    HStack({class: "utilities"},
+      tool("search", "Search photos", "search", () => browse("Search"), {class: "glass", "aria-haspopup": "dialog"}),
+      tool("focus", "Hide controls", "expand", toggleFocus, {class: "glass", "aria-pressed": false}))),
+  Group({as: "footer"},
+    HStack({class: "meta"},
+      VStack({id: "caption", alignment: "leading", "aria-live": "polite", "aria-atomic": true},
+        Text({as: "h1", id: "title"}), Text({as: "p", id: "location"})),
+      Toolbar({class: "glass actions", glass: false},
+        tool("favorite", "Add to favorites", "heart", toggleFavorite, {"aria-pressed": false}),
+        tool("info", "Photo information", "info", showInfo, {"aria-haspopup": "dialog"}))),
+    Toolbar({class: "transport", glass: false},
+      tool("previous", "Previous photo", "left", () => pager.step(-1), {class: "glass"}),
+      ScrollView({id: "film", "data-paging-ignore": true, "aria-label": "Photo thumbnails", role: "group"}),
+      tool("next", "Next photo", "right", () => pager.step(1), {class: "glass"}))));
+
+const hint = "Search parks, places or states";
+const collectionSheet = photoSheet("collection", "heading",
+  Label({class: "field"}, symbol("search"),
+    TextField({type: "search", id: "query", autocomplete: "off", placeholder: hint, "aria-label": hint}, showResults)),
+  ScrollView({class: "results-scroll"},
+    Grid({id: "results"}),
+    Group({id: "empty", hidden: true, role: "status"},
+      Group({id: "empty-symbol"}), Text({as: "h3"}), Text({as: "p"}),
+      Button({id: "reset", action: resetResults}))));
+const external = {as: "a", target: "_blank", rel: "noopener"};
+const detailsSheet = photoSheet("details", "place",
+  ScrollView({class: "description"},
+    Text({as: "p", id: "region"}), Text({as: "p", id: "story"}),
+    Text({as: "p", class: "credit"}, "Photograph by ", Text({...external, id: "author"}),
+      " · ", Text({...external, id: "license"})),
+    Text({...external, class: "credits", href: "./PHOTOS.md"}, "All photo credits")));
+mountView(document.body, viewer, collectionSheet, detailsSheet);
+
 // Alternate geography, light and color in the first strip.
 const featured = ["yosemite-0","grand-teton-1","olympic","bryce-canyon","glacier-1",
   "joshua-tree","zion-0","acadia-2","yosemite","glacier","joshua-tree-1","olympic-2"];
-const sequence = [...featured.map(id => photos.find(photo => photo.id === id)),
+const sequence = [...featured.map(id => photos.find(photo => photo.id === id)).filter(Boolean),
   ...photos.filter(photo => !featured.includes(photo.id))];
 const wrap = i => (i + sequence.length) % sequence.length;
 const url = photo => "./photos/" + photo.id + ".jpg";
@@ -57,8 +130,7 @@ function backdropBrightness(box) {
   return 1;
 }
 const lenses = new Map(all(".glass").map(host => {
-  const canvas = document.createElement("canvas");
-  canvas.ariaHidden = "true";
+  const canvas = Canvas({"aria-hidden": true});
   host.prepend(canvas);
   return [host, attachGlassEffect(canvas, {
     // Match the viewer's dark chrome. Keep a constant appearance across a
@@ -82,43 +154,15 @@ function refresh() {
 }
 
 function thumbnail(photo, index) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.title = photo.title;
-  button.ariaLabel = photo.title;
-  const image = new Image();
-  image.draggable = false;
-  image.loading = index < 12 ? "eager" : "lazy";
-  image.alt = "";
-  image.src = url(photo);
-  button.append(image);
-  button.addEventListener("click", () => select(index));
+  const button = clipShape(Button({title: photo.title, "aria-label": photo.title, action: () => select(index)},
+    Image({src: url(photo), alt: "", draggable: "false", loading: index < 12 ? "eager" : "lazy"})),
+    {layer: "content", cornerRadius: 10});
   film.append(button);
-  attachButtonStyle(button);
-  attachRoundedClip(image, { cornerRadius: 10 });
   return button;
 }
 const thumbs = sequence.map(thumbnail);
 
-// Native pan and trackpad scrolling on the strip. Mouse users can also grab
-// it or use an ordinary vertical wheel while their pointer is over thumbnails.
-let startLeft = 0;
-attachDragGesture(film, {
-  axis: "horizontal", minimumDistance: 5,
-  shouldBegin(event) {
-    if (event.pointerType === "touch" || event.ctrlKey) return false;
-    startLeft = film.scrollLeft;
-    return true;
-  },
-  onChanged({translation}) { film.scrollLeft = startLeft - translation.x; },
-});
-film.addEventListener("wheel", event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-  const factor = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? film.clientWidth : 1;
-  const before = film.scrollLeft;
-  film.scrollLeft += event.deltaY * factor;
-  if (film.scrollLeft !== before) event.preventDefault();
-}, { passive: false });
+attachScrollDrag(film, {verticalWheel: true});
 
 const rise = attachMotion($("#caption"), { property: "translateY", initialValue: 0, spring: Spring.snappy({ duration: .31 }) });
 const fade = attachMotion($("#caption"), { property: "opacity", initialValue: 1, spring: Spring.smooth({ duration: .27 }) });
@@ -133,8 +177,8 @@ function syncFavorite() {
 function caption(animate) {
   const photo = sequence[current];
   $("#title").textContent = photo.title;
-  $("#location").textContent = locationName(photo);
-  document.title = photo.title + " — Vista";
+  $("#location").textContent = photo.title === photo.park ? photo.state : locationName(photo);
+  document.title = photo.title + " · Vista";
   syncFavorite();
   const selected = thumbs[current];
   for (const thumb of thumbs) {
@@ -168,18 +212,15 @@ const pager = attachPagerMotion(track, {
   onStep: direction => showPhoto(wrap(current + direction), direction),
   onUpdate: refresh,
 });
-attachPaging($("#viewer"), pager);
+attachPaging(viewer, pager);
 function select(index) {
   if (index !== current) pager.step(Math.sign(index - current), direction => showPhoto(index, direction));
 }
-$("#next").onclick = () => pager.step(1);
-$("#previous").onclick = () => pager.step(-1);
-$("#explore").onclick = () => select(0);
 window.addEventListener("hashchange", () => {
   const index = sequence.findIndex(photo => photo.id === location.hash.slice(1));
   if (index >= 0) select(index);
 });
-favorite.onclick = () => {
+function toggleFavorite() {
   const {id} = sequence[current];
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
@@ -187,21 +228,31 @@ favorite.onclick = () => {
   syncFavorite();
   pop.set(.72);
   pop.animate(1);
-};
+}
 
+const controls = all(".shade,nav,#search,footer").map(node => ({
+  node,
+  opacity: attachMotion(node, {property: "opacity", initialValue: 1, spring: Spring.smooth({duration: .25})}),
+}));
+const navOffset = attachMotion($("nav"), {property: "translateY", initialValue: 0});
+const footerOffset = attachMotion($("footer"), {property: "translateY", initialValue: 0});
 function toggleFocus() {
   const active = !document.body.dataset.focus;
   if (active) document.body.dataset.focus = "true";
   else delete document.body.dataset.focus;
-  for (const el of all(".brand,nav,#search,footer")) el.inert = active;
+  for (const {node, opacity} of controls) {
+    node.inert = active;
+    opacity.animate(active ? 0 : 1);
+  }
+  navOffset.animate(active ? -14 : 0);
+  footerOffset.animate(active ? 24 : 0);
   const button = $("#focus");
   button.ariaLabel = button.title = active ? "Show controls" : "Hide controls";
   button.ariaPressed = String(active);
-  symbol(button, active ? "compress" : "expand");
+  symbolTransition(button, symbol(active ? "compress" : "expand"));
   refresh();
 }
-$("#focus").onclick = toggleFocus;
-$("#viewer").addEventListener("click", event => {
+viewer.addEventListener("click", event => {
   if (!event.target.closest("button, header, footer")) toggleFocus();
 });
 
@@ -214,7 +265,7 @@ function sheet(dialog) {
   dialog.querySelector(".close").onclick = () => controller.dismiss();
   return controller;
 }
-const collection = sheet($("#collection")), details = sheet($("#details"));
+const collection = sheet(collectionSheet), details = sheet(detailsSheet);
 const query = $("#query"), results = $("#results");
 let mode;
 function showInfo() {
@@ -229,7 +280,6 @@ function showInfo() {
   $(".description").scrollTop = 0;
   details.present();
 }
-$("#info").onclick = showInfo;
 
 function showResults() {
   const filter = query.value.trim().toLowerCase();
@@ -237,27 +287,19 @@ function showResults() {
   for (const photo of photos) {
     if (mode === "Favorites" && !saved.has(photo.id)) continue;
     if (!(photo.title + " " + locationName(photo)).toLowerCase().includes(filter)) continue;
-    const button = document.createElement("button");
-    const image = new Image();
-    image.alt = "";
-    image.src = url(photo);
-    const title = document.createElement("strong");
-    title.textContent = photo.title;
-    const place = document.createElement("small");
-    place.textContent = photo.park === photo.title ? photo.state : photo.park;
-    button.append(image, title, place);
-    button.onclick = () => {
+    fragment.append(Button({action: () => {
       select(sequence.indexOf(photo));
       collection.dismiss();
-    };
-    attachButtonStyle(button);
-    fragment.append(button);
+    }},
+      Image({src: url(photo), alt: "", loading: "lazy"}),
+      Text({as: "strong"}, photo.title),
+      Text({as: "small"}, photo.park === photo.title ? photo.state : photo.park)));
   }
   results.replaceChildren(fragment);
   $(".results-scroll").scrollTop = 0;
   $("#empty").hidden = results.childElementCount > 0;
   if (!results.childElementCount) {
-    symbol($("#empty-symbol"), filter ? "search" : "heart");
+    $("#empty-symbol").replaceChildren(symbol(filter ? "search" : "heart"));
     $("#empty h3").textContent = filter ? "No photos found" : "No favorites yet";
     $("#empty p").textContent = filter ? "Try another park, place or state." : "Select the heart on a photo to keep it here.";
     $("#reset").textContent = filter ? "Clear search" : "Browse library";
@@ -271,16 +313,12 @@ function browse(section) {
   collection.present();
   if (section === "Search") query.focus({ preventScroll: true });
 }
-query.oninput = showResults;
-$("#reset").onclick = () => {
+function resetResults() {
   if (!query.value.trim()) return browse("Library");
   query.value = "";
   showResults();
   query.focus();
-};
-$("#library").onclick = () => browse("Library");
-$("#favorites").onclick = () => browse("Favorites");
-$("#search").onclick = () => browse("Search");
+}
 
 document.addEventListener("keydown", event => {
   if ($("dialog[open]") || event.defaultPrevented || event.altKey || event.metaKey ||

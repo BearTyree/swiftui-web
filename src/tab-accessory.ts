@@ -86,7 +86,15 @@ export const tabAccessoryCSS = `
 [data-ui-tab-layout] > * { pointer-events:auto }
 [data-ui-tab-layout] > :is([data-view=TabBar],[data-ui-search]) { display:none }
 @media(min-width:761px) {
-  [data-ui-tab-layout] > [data-ui-accessory] { width:min(100%,var(--ui-accessory-max-width,700px)); min-width:0 }
+  /* A wide accessory can span multiple covers and their lettering. Diffuse
+     the sampled art as well as the live backdrop beneath the controls. */
+  [data-ui-tab-layout] > [data-ui-accessory] {
+    width:min(100%,var(--ui-accessory-max-width,700px)); min-width:0;
+    --glass-blur:20px; --glass-artwork-blur:7px; --glass-saturation:120%;
+    --glass-tint:#262629ad; --glass-contrast:.50; --glass-brightness:.53;
+    --glass-rim-top:#ffffff62; --glass-rim-shoulder:#ffffff32;
+    --glass-rim-side:#ffffff25; --glass-rim-bottom:#ffffff45;
+  }
 }
 @media(max-width:760px) {
   [data-ui-tab-layout] {

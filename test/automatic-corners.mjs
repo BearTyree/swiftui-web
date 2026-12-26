@@ -113,6 +113,26 @@ test("the optional glass edge follows the face without tinting its interior", as
   assert.deepEqual(result,[true,true,true,true]);
 });
 
+test("artworkEdge follows a resizing container without a focus lift or a second hit target", async t => {
+  const page = await fixture(t);
+  const result = await page.evaluate(async () => {
+    const { Group, artworkEdge, mountView } = await import("/dist/index.js");
+    const face = artworkEdge(Group({style:"width:200px;height:120px;border-radius:8px 12px 16px 4px"}));
+    const screen = mountView(document.body,face);
+    await settle();
+    const edge = face.querySelector('[data-view="ArtworkEdge"]');
+    const first = clip(edge);
+    const rim = getComputedStyle(edge,"::after").clipPath;
+    const hit = getComputedStyle(edge).pointerEvents;
+    face.style.width = "250px";
+    await settle();
+    const follows = clip(edge) === clip(face) && first !== clip(edge);
+    screen.dispose();
+    return [rim.startsWith("path(evenodd"),hit,follows,!face.contains(edge)];
+  });
+  assert.deepEqual(result,[true,"none",true,true]);
+});
+
 test("mounted views round by default and distinguish capsules, circles and circular corners", async t => {
   const page = await fixture(t);
   const result = await page.evaluate(async () => {

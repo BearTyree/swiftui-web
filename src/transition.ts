@@ -25,7 +25,7 @@ export function displacement(kind: Transition, rect: Box, rtl: boolean): Box {
   }
 }
 
-export const renderer = '[data-view="GlassSurface"],[data-view="ArtworkBackdrop"],[data-view="BackgroundExtension"]';
+export const renderer = '[data-view="GlassSurface"],[data-view="ArtworkBackdrop"],[data-view="ArtworkEdge"],[data-view="BackgroundExtension"]';
 
 export function appearance(view: HTMLElement) {
   const win = view.ownerDocument.defaultView;

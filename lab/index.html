@@ -9,63 +9,12 @@
   <script type="module" src="/lab.js"></script>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Spring Lab</h1>
-    <button id="reset" type="button">Reset</button>
-  </header>
-  <div id="appearance" class="presets" role="radiogroup" aria-label="Appearance">
-    <label><input type="radio" name="theme" value="classic" autocomplete="off">Classic</label>
-    <label><input type="radio" name="theme" value="liquidGlass" autocomplete="off" checked>Liquid Glass</label>
-  </div>
-  <section class="stage" aria-label="Spring response">
-    <div class="readout">
-      <div>Peak speed <strong id="speed"></strong></div>
-      <div>Overshoot <strong id="overshoot"></strong></div>
-    </div>
-    <figure>
-      <svg id="plot" viewBox="0 0 600 162" preserveAspectRatio="none" aria-label="Position over time from rest" role="img">
-        <path d="M0 6V156M100 6V156M200 6V156M300 6V156M400 6V156M500 6V156M600 6V156M0 156H600M0 105H600" stroke="currentColor" opacity=".12" fill="none"/>
-        <path d="M0 54H600" stroke="currentColor" opacity=".37" stroke-dasharray="4 5"/>
-        <path id="area" fill="none"/>
-        <path id="curve" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      </svg>
-      <figcaption><span>From rest</span><span id="end"></span></figcaption>
-    </figure>
-    <div id="track">
-      <img id="ruler" alt="" draggable="false">
-      <div id="puck" aria-hidden="true">
-        <canvas id="lens"></canvas>
-        <svg class="rim" viewBox="0 0 64 64" fill="none">
-          <defs>
-            <linearGradient id="reflection" x1="0" y1="0" x2="0.8" y2="1">
-              <stop stop-color="white"/>
-              <stop offset=".48" stop-color="white" stop-opacity=".18"/>
-              <stop offset="1" stop-color="#8eb79e" stop-opacity=".9"/>
-            </linearGradient>
-          </defs>
-          <path id="edge" stroke="url(#reflection)" stroke-width="1.6"/>
-        </svg>
-        <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m11 9-7 7 7 7m10-14 7 7-7 7"/>
-        </svg>
-      </div>
-    </div>
-  </section>
-  <p>Drag the tile or reverse it mid-flight.</p>
-  <form autocomplete="off">
-    <div role="radiogroup" aria-label="Spring preset" class="presets">
-      <label><input type="radio" name="preset" value="smooth">Smooth</label>
-      <label><input type="radio" name="preset" value="snappy" checked>Snappy</label>
-      <label><input type="radio" name="preset" value="bouncy">Bouncy</label>
-    </div>
-    <div class="controls">
-      <label for="duration">Duration<input id="duration" type="range" min="0.2" max="1.2" value="0.5" step="0.05"><output id="seconds" for="duration"></output></label>
-      <label for="bounce">Extra bounce<input id="bounce" type="range" min="-0.2" max="0.35" value="0" step="0.05"><output id="extra" for="bounce"></output></label>
-      <label for="radius">Corner radius<input id="radius" type="range" min="0" max="32" value="21" step="1"><output id="pixels" for="radius"></output></label>
-    </div>
-    <button type="button" id="move">Move right</button>
-  </form>
-</main>
+  <template id="graph">
+    <svg id="plot" viewBox="0 0 600 162" preserveAspectRatio="none" aria-label="Position over time from rest" role="img">
+      <path d="M0 6V156M100 6V156M200 6V156M300 6V156M400 6V156M500 6V156M600 6V156M0 156H600M0 105H600" stroke="currentColor" opacity=".12" fill="none"/>
+      <path d="M0 54H600" stroke="currentColor" opacity=".37" stroke-dasharray="4 5"/>
+      <path id="curve" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </template>
 </body>
 </html>

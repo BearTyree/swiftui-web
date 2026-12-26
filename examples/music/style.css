@@ -1,13 +1,10 @@
 @import url("./base.css");
 
 #sidebar {
-  display: flex; flex-direction: column; padding: 17px 11px 14px; z-index:4;
+  display: flex; flex-direction: column; padding: calc(29px + var(--ui-safe-top)) 11px 14px; z-index:4;
   background:#282827; border-right: 1px solid var(--line); height: 100%; overflow: auto;
 }
-.brand { display:flex; align-items:center; gap:9px; padding:0 13px; font-size:21px; font-weight:710; letter-spacing:-.6px; margin-bottom:15px }
-.brand span { display:grid; place-items:center; width:23px; height:28px }
-.brand svg { width:22px; height:22px }
-#sideNav { flex:1; margin-bottom:22px }
+#sideNav { flex:1; margin-block:24px 22px }
 .navRow { width:100%; gap:10px; font-size:14px; font-weight:500; justify-content:start; padding:6px 15px; border-radius:8px; min-height:34px }
 .navRow svg { color:var(--accent); width:19px; height:19px }
 .navRow:hover, .song:hover { background:#80808b12 }
@@ -22,11 +19,10 @@ h1 { font-size:calc(2.15rem - .48rem * var(--ui-scroll-progress,0)); font-weight
 .search:focus-within { box-shadow:0 0 0 3px #189df960 }
 .search svg { width:18px }
 .search input { font:inherit; font-size:15px; color:var(--ink); background:none; border:none; outline:none; flex:1; min-width:0 }
-#feature {  position:relative; height:var(--hero); isolation:isolate; background:#293839; color:white; border-radius:10px; overflow:hidden }
+#feature { position:relative; height:var(--hero); isolation:isolate; background:#293839; color:white; overflow:hidden }
 #hero,#feature::after { position:absolute; width:100%; height:100%; inset:0; z-index:-1; object-fit:cover; object-position:58% 33% }
 #feature::after { content:""; background:linear-gradient(90deg,#09191e59,transparent 68%) }
 .featureCopy { height:100%; display:flex; flex-direction:column; align-items:start; justify-content:center; padding:0 clamp(26px,3.1vw,70px) }
-.pretitle { font-size:.92rem; font-weight:600; color:#ffffffe3; margin-bottom:8px }
 #feature h2 { font-size:clamp(55px,min(6.1vw,9vh),92px); font-weight:730; line-height:1.04; letter-spacing:-.028em }
 #feature p { margin-top:5px; font-size:clamp(20px,1.55vw,27px); font-weight:480; letter-spacing:-.03em }
 .featureActions { display:flex; gap:12px; margin-top:clamp(22px,3.4vh,38px) }
@@ -40,14 +36,15 @@ h1 { font-size:calc(2.15rem - .48rem * var(--ui-scroll-progress,0)); font-weight
 .railNav svg, #closeQueue svg { width:17px; height:17px }
 .railNav button:disabled { color:#aaa; cursor:default }
 .releases { --gap:clamp(15px,1.55vw,27px); position:relative }
-#rail { --count:5; display:flex; gap:var(--gap); overflow:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-inline:contain; padding:3px; margin:-3px; scroll-padding-inline:3px }
+#rail { --count:5; display:flex; gap:var(--gap); overflow:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-inline:contain; padding:10px 7px; margin:-10px -7px; scroll-padding-inline:7px }
 #rail::-webkit-scrollbar { display:none }
-.release { flex:0 0 calc((100% + var(--gap)) / var(--count) - var(--gap)); min-width:0; display:block; text-align:left; scroll-snap-align:start; border-radius:12px }
-.release .art { width:100%; border-radius:8px; margin-bottom:10px; position:relative }
+.release { flex:0 0 calc((100% + var(--gap)) / var(--count) - var(--gap)); min-width:0; display:block; text-align:left; scroll-snap-align:start }
+.sleeve { display:block; margin-bottom:10px; --ui-lift-scale:1.025; --ui-lift-intensity:.55 }
+.release .art { width:100%; position:relative }
 .release .trackText strong { font-weight:550 }
-.hoverPlay { position:absolute; opacity:0; background:#222a; color:white; inset:auto 9px 9px auto; border-radius:50%; backdrop-filter:blur(12px); width:36px; height:36px; display:grid; place-items:center; transform:scale(.8); transition:opacity .15s,transform .22s }
-.release:focus-visible .hoverPlay,.release[data-playing] .hoverPlay { opacity:1; transform:none }
-@media(hover:hover){ .release:hover .hoverPlay { opacity:1; transform:none } }
+.hoverPlay { position:absolute; visibility:hidden; background:#151515bb; color:white; inset:auto 9px 9px auto; width:36px; height:36px; display:grid; place-items:center }
+.release:focus-visible .hoverPlay,.release[data-playing] .hoverPlay { visibility:visible }
+@media(hover:hover){ .release:hover .hoverPlay { visibility:visible } }
 #picks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:35px }
 .song { display:flex; gap:12px; align-items:center; min-width:0; border-bottom:1px solid var(--line); padding:8px 4px }
 .song button { min-width:36px; min-height:38px }
@@ -97,7 +94,6 @@ body .compact { display:none }
   #picks { grid-template-columns:100% }
   #rail { --count:3.45; --gap:14px; padding-right:var(--pad); margin-right:calc(-1 * var(--pad)) }
   .featureCopy { padding:0 20px }
-  .pretitle { font-size:13px }
   #featuredPlay { min-width:90px; height:42px; padding:0 17px }
   .lens { width:42px; height:42px }
   .featureActions { gap:9px }
@@ -116,27 +112,22 @@ body .compact { display:none }
   .railNav button { width:27px; height:27px }
   .song time { display:none }
 }
-@media(min-width:761px) and (max-width:1060px){
-  #sidebar .navRow { text-align:left; padding-inline:8px; gap:8px; font-size:14px }
-  #sidebar .navRow .art { width:22px }
-}
 @media(max-height:795px) and (min-width:761px){
   #feature h2 { font-size:clamp(44px,7.3vh,60px) }
   .featureActions { margin-top:17px }
-  header { padding-block:17px 15px }
+  #sidebar { padding-top:21px }
+  #sideNav { margin-top:19px }
   .sectionHead { margin-block:19px 12px }
 }
 @media(max-height:740px) and (max-width:530px){
   #feature { --hero:clamp(161px,calc(100dvh - 485px),245px) }
   #hero { object-position:59% 39% }
   .featureActions { margin-top:14px }
-  .pretitle { margin-bottom:4px }
   header { padding-block:calc(8px + var(--ui-safe-top)) 8px }
   #home .sectionHead { margin-block:15px 8px }
-  .release .art { margin-bottom:7px }
+  .sleeve { margin-bottom:7px }
 }
 @media(max-height:645px) and (max-width:530px){
-  .pretitle { display:none }
   #rail { --count:2.55 }
   #feature h2 { font-size:35px }
   .release .trackText>strong { font-size:.90rem }
@@ -144,12 +135,20 @@ body .compact { display:none }
 }
 
 @media(min-width:761px){
-  #sidebar .search { width:100%; height:34px; background:transparent; padding-inline:15px; gap:10px; border-radius:8px; color:var(--accent) }
+  #sidebar .search { width:100%; height:34px; flex:none; padding-inline:15px; gap:10px; border-radius:8px; color:#c8c8cd }
   #sidebar .search input { font-size:14px; font-weight:500; padding:0 }
-  #sidebar .search input::placeholder { color:var(--ink); opacity:1 }
-  #sidebar .search:focus-within { background:#ffffff10 }
+  #sidebar .search input::placeholder { color:#c8c8cd; opacity:1 }
+  #sidebar .search:focus-within { background:#ffffff24 }
+  header { padding-block:calc(16px + var(--ui-safe-top)) 10px }
+  h1 { color:#dedede; font-weight:735; letter-spacing:-.02em }
   #home {
     position:relative;
-    --hero:clamp(260px,calc(100dvh - 340px),630px);
+    --hero:clamp(210px,100dvh - clamp(278px,100dvh - 288px,320px),630px);
   }
+}
+@media(min-width:761px) and (max-width:1060px){
+  #sidebar .navRow, #sidebar .search { padding-inline:8px; gap:8px }
+}
+@media(min-width:761px) and (max-height:660px){
+  header { padding-block:calc(9px + var(--ui-safe-top)) 7px }
 }

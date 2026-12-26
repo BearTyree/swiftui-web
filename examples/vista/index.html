@@ -4,85 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#171717">
-  <title>Vista — National Parks</title>
-  <link rel="preload" as="image" href="./photos/yosemite-0.jpg">
+  <title>Vista · National Parks</title>
+  <link rel="preload" fetchpriority="high" as="image" href="./photos/yosemite-0.jpg">
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="data:,">
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
-<main id="viewer" aria-label="National park photographs" aria-roledescription="carousel">
-  <div id="track">
-    <img draggable="false" alt="">
-    <img draggable="false" src="./photos/yosemite-0.jpg" alt="Evening light on the cliffs of Yosemite Valley">
-    <img draggable="false" alt="">
-  </div>
-  <div class="shade"></div>
-  <header>
-    <div class="brand" data-symbol="vista">Vista</div>
-    <nav class="glass" aria-label="Photos">
-      <button id="explore" data-symbol="compass" aria-label="Explore" aria-current="page"><span>Explore</span></button>
-      <button id="library" data-symbol="grid" aria-label="Library" aria-haspopup="dialog"><span>Library</span></button>
-      <button id="favorites" data-symbol="heart" aria-label="Favorites" aria-haspopup="dialog"><span>Favorites</span></button>
-    </nav>
-    <div class="utilities">
-      <button class="glass" id="search" data-symbol="search" aria-label="Search photos" aria-haspopup="dialog"></button>
-      <button class="glass" id="focus" data-symbol="expand" aria-label="Hide controls" aria-pressed="false"></button>
-    </div>
-  </header>
-  <footer>
-    <div class="meta">
-      <div id="caption" aria-live="polite" aria-atomic="true">
-        <h1 id="title"></h1>
-        <p data-symbol="pin"><span id="location"></span></p>
-      </div>
-      <div class="glass actions">
-        <button id="favorite" data-symbol="heart" aria-label="Add to favorites" aria-pressed="false"></button>
-        <button id="info" data-symbol="info" aria-label="Photo information" aria-haspopup="dialog"></button>
-      </div>
-    </div>
-    <div class="transport">
-      <button class="glass" id="previous" data-symbol="left" aria-label="Previous photo"></button>
-      <div id="film" data-paging-ignore aria-label="Photo thumbnails" role="group"></div>
-      <button class="glass" id="next" data-symbol="right" aria-label="Next photo"></button>
-    </div>
-  </footer>
-</main>
-<dialog id="collection" aria-labelledby="heading">
-  <div class="backdrop"></div>
-  <section class="panel">
-    <div class="handle" aria-hidden="true"></div>
-    <div class="bar">
-      <h2 id="heading"></h2>
-      <button class="close" data-symbol="close" aria-label="Close"></button>
-    </div>
-    <label class="field" data-symbol="search"><input type="search" id="query" autocomplete="off"
-      placeholder="Search parks, places or states" aria-label="Search parks, places or states"></label>
-    <div class="results-scroll">
-      <div id="results"></div>
-      <div id="empty" hidden role="status">
-        <div id="empty-symbol"></div><h3></h3><p></p>
-        <button id="reset"></button>
-      </div>
-    </div>
-  </section>
-</dialog>
-<dialog id="details" aria-labelledby="place">
-  <div class="backdrop"></div>
-  <section class="panel">
-    <div class="handle" aria-hidden="true"></div>
-    <div class="bar">
-      <h2 id="place"></h2>
-      <button class="close" data-symbol="close" aria-label="Close"></button>
-    </div>
-    <div class="description">
-      <p id="region"></p>
-      <p id="story"></p>
-      <p class="credit">Photograph by <a id="author" target="_blank" rel="noopener"></a> · <a id="license" target="_blank" rel="noopener"></a></p>
-      <a class="credits" href="./PHOTOS.md" target="_blank" rel="noopener">All photo credits</a>
-    </div>
-  </section>
-</dialog>
-<noscript>Enable JavaScript to browse these national parks.</noscript>
-<script type="module" src="./app.js"></script>
+  <img id="opening" width="960" height="639" draggable="false" src="./photos/yosemite-0.jpg"
+    alt="Evening light on the cliffs of Yosemite Valley" fetchpriority="high">
+  <noscript>Enable JavaScript to browse these national parks.</noscript>
 </body>
 </html>

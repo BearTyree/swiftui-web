@@ -10,7 +10,7 @@ import type { Binding } from "./state.js";
 import { Spring } from "./spring.js";
 import { springKeyframes } from "./keyframes.js";
 import { attachButtonStyle } from "./button.js";
-import { bindFocusLift, bindGlassEdge, focusLiftCSS } from "./focus-lift.js";
+import { bindArtworkEdge, bindFocusLift, bindGlassEdge, focusLiftCSS } from "./focus-lift.js";
 import { sliderCSS } from "./slider-track.js";
 import { stackCSS, stackStyle, type StackOptions } from "./stacks.js";
 import { attachGlassSurface, type GlassSurfaceOptions } from "./backdrop.js";
@@ -255,12 +255,43 @@ export function setSliderValue(control:HTMLInputElement, value:number, maximum?:
   control.style.setProperty("--ui-slider-progress", String(fraction));
 }
 
-export function Slider(props: ViewAttributes = {}, value?: Binding<number> | ((value:number) => void)) {
+export function Slider(
+  {thumbVisibility, ...props}: ViewAttributes & {thumbVisibility?: "always" | "onInteraction"} = {},
+  value?: Binding<number> | ((value:number) => void),
+) {
   const control = slider({min:0, max:1, step:"any", ...props, type:"range", as:"input"});
+  if (thumbVisibility === "onInteraction") control.dataset.uiSliderThumb = thumbVisibility;
   const update = () => setSliderValue(control,control.valueAsNumber);
   control.addEventListener("input",update);
   update();
   return bindInput(control,value,()=>control.valueAsNumber,next=>setSliderValue(control,next));
+}
+
+export interface PickerOption {
+  readonly label: string;
+  readonly value: string;
+  readonly disabled?: boolean;
+}
+
+const picker = view("Picker","div");
+const radio = view("PickerInput","input");
+/** Segmented choice. A shared form name lets the browser handle selection,
+ * keyboard navigation, change events and resetting to the initial value. */
+export function Picker(
+  {name, value, disabled, required, form, ...props}:ViewAttributes & {
+    name:string; value?:string; disabled?:boolean; required?:boolean; form?:string;
+  }, options:readonly PickerOption[],
+) {
+  if (!name) throw new TypeError("A picker needs a radio group name");
+  const segment:ViewAttributes = {};
+  if (props.cornerStyle) segment.cornerStyle = props.cornerStyle;
+  if (props.cornerRadius != null) segment.cornerRadius = Math.max(0, props.cornerRadius - 3);
+  return picker({...props, as:"div", role:"radiogroup"}, ...options.map(option =>
+    Label(segment, radio({
+      name, form, required, type:"radio", value:option.value, checked:value === option.value,
+      disabled:disabled || option.disabled,
+    }), option.label)
+  ));
 }
 
 /** A custom symbol is drawn from vector primitives on a shared point grid. */
@@ -361,6 +392,33 @@ export const viewCSS = stackCSS + tabAccessoryCSS + barCSS + `
 :where([data-view="Button"],[data-view="Slider"]):focus-visible {
   outline:3px solid var(--ui-focus,#4694fa); outline-offset:1px;
 }
+:where([data-view="Picker"]) {
+  display:flex; min-width:0; box-sizing:border-box; padding:3px;
+  min-height:var(--ui-control-height,44px); border-radius:var(--ui-corner-radius,22px);
+  background:rgb(128 128 136 / .18);
+}
+:where([data-view="Picker"] > label) {
+  position:relative; flex:1; min-width:0; display:grid; place-items:center;
+  padding:2px 5px; text-align:center; overflow-wrap:anywhere; font-weight:550;
+  border-radius:max(0px,calc(var(--ui-corner-radius,22px) - 3px));
+  cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation;
+}
+:where([data-view="PickerInput"]) {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit;
+}
+:where([data-view="Picker"] > label:has(:disabled)) { opacity:.5; cursor:default }
+:where([data-view="Picker"] > label:hover:has(:enabled)) { background:rgb(128 128 136 / .12) }
+:where([data-view="Picker"] > label:has(:checked)) {
+  background:var(--ui-picker-tint,light-dark(white,#515156)); color:var(--ui-picker-ink,inherit);
+  box-shadow:0 1px 3px #0002;
+}
+:where([data-view="Picker"] > label:active:has(:enabled)) { opacity:.75 }
+:where([data-view="Picker"] > label:has(:focus-visible)) {
+  outline:2px solid var(--ui-focus,var(--ui-tint,#4694fa)); outline-offset:-2px;
+}
+@media (forced-colors:active) {
+  :where([data-view="Picker"] > label:has(:checked)) { border:2px solid Highlight }
+}
 ${typographyCSS}
 ${focusLiftCSS}
 ${sliderCSS}
@@ -443,6 +501,11 @@ export function clipShape<T extends HTMLElement>(node:T, shape:ContinuousShapeOp
   return modifier(node, host => attachContinuousShape(host,shape));
 }
 
+/** Trace a container's continuous corners without tinting the artwork inside. */
+export function artworkEdge<T extends HTMLElement>(face:T):T {
+  return modifier(face, bindArtworkEdge);
+}
+
 /** Lift a button's artwork independently of its caption. Use an unclipped
  * wrapper around a single positioned, continuously rounded face. */
 export function focusLift<T extends HTMLElement>(surface:T, {glassEdge = false}:{glassEdge?:boolean} = {}):T {
@@ -474,7 +537,7 @@ function retain(host:HTMLElement) {
     // Materials, explicitly shaped views and native sliders own their
     // paint layers. A second clip would cut off the rim or thumb.
     if (kind && !host.hasAttribute("data-glass") && kind !== "Slider" && kind !== "GlassSurface"
-        && kind !== "ArtworkBackdrop" && kind !== "BackgroundExtension") {
+        && kind !== "ArtworkBackdrop" && kind !== "ArtworkEdge" && kind !== "BackgroundExtension") {
       bindings.push(attachAutomaticCorners(host));
     }
     return true;

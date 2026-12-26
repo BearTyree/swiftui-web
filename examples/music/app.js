@@ -1,7 +1,7 @@
 import { mountShell, searchText, selectedTab } from "./shell.js";
 import {
   backgroundExtensionEffect, attachSafeArea, attachScrollDrag, attachStack,
-  Button, Text, Group, Grid, contentTransition, symbolTransition, withAnimation,
+  Button, Text, Group, Grid, artworkEdge, focusLift, contentTransition, symbolTransition, withAnimation,
 } from "./dist/index.js";
 import { $, all, art, audio, notify, reduced, reveal, row, tracks } from "./views.js";
 import { createTransport } from "./transport.js";
@@ -53,7 +53,7 @@ function navigation(keys) {
       show(key);
       if (key === "search") search.focus();
     }},
-      symbol ? icon(symbol) : Group({as:"span",class:"art"}), title);
+      symbol ? icon(symbol) : artworkEdge(Group({as:"span",class:"art"})), title);
   });
 }
 const group = title => Text({as:"h3",class:"navGroup",font:"footnote"},title);
@@ -69,10 +69,11 @@ results.before(newGrid,radioStations);
 for (const thumb of all(".navRow .art")) art(thumb, mixes[thumb.parentElement.dataset.nav].ids[0]);
 
 function makeRelease(track, target = rail, first = false) {
-  const tile = art(Group({as:"span",class:"art"},
-    Group({as:"span",class:"hoverPlay"},icon("play",18))),track.id);
-  const button = Button({class:"release","data-song":track.id,"data-track":track.id},
-    tile, Group({as:"span",class:"trackText"}, Text({as:"strong"},track.title),Text({},track.artist)));
+  const tile = art(Group({as:"span",class:"art",cornerRadius:8},
+    Group({as:"span",class:"hoverPlay",cornerRadius:18,cornerStyle:"circular"},icon("play",18))),track.id);
+  const button = Button({class:"release",cornerRadius:0,"data-song":track.id,"data-track":track.id},
+    focusLift(Group({as:"span",class:"sleeve"},artworkEdge(tile))),
+    Group({as:"span",class:"trackText"}, Text({as:"strong"},track.title),Text({},track.artist)));
   if (first) target.prepend(button);
   else target.append(button);
 }
@@ -80,7 +81,7 @@ for (const track of tracks.slice(1)) makeRelease(track);
 for (const track of tracks.toReversed()) makeRelease(track,recentGrid);
 for (const track of [...tracks.slice(1),tracks[0]]) makeRelease(track,newGrid);
 for (const {title,ids} of Object.values(mixes)) {
-  const cover = art(Group({as:"span",class:"art"}),ids[0]);
+  const cover = artworkEdge(art(Group({as:"span",class:"art"}),ids[0]));
   const play = Button({class:"station",action:() => transport.playCollection(ids,ids[0])},
     cover, Group({as:"span",class:"trackText"},
       Text({as:"strong"}, title),Text({},ids.map(id=>tracks[id].artist).join(", "))),icon("play",21));

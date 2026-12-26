@@ -40,7 +40,12 @@ async function fixture(t) {
       const css = document.createElement("div").style;
       css.clipPath = path(shape).clipPath;
       const inner = path({...shape,inset:.75}).svgPath;
-      return paint.style.clipPath === css.clipPath &&
+      const corners = Object.values(uneven ? shape.cornerRadii : Array(4).fill(cornerRadius));
+      const computed = getComputedStyle(paint);
+      const bounds = [computed.borderTopLeftRadius, computed.borderTopRightRadius,
+        computed.borderBottomRightRadius, computed.borderBottomLeftRadius];
+      return bounds.every((r,i) => Math.abs(parseFloat(r) - corners[i]) < .01) &&
+        paint.style.clipPath === css.clipPath &&
         paint.style.getPropertyValue("--ui-glass-rim").includes(inner);
     };
   });

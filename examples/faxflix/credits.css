@@ -1,0 +1,39 @@
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('./fonts/InterVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root { background: #101114; color: white }
+body, h1, h2, p { margin: 0 }
+body > main {
+  max-width: 1080px;
+  margin: auto;
+  padding: 32px max(5vw, env(safe-area-inset-left), env(safe-area-inset-right)) 60px;
+  font: 1rem/1.45 -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
+}
+h1 { margin: .8em 0 .25em; font-size: clamp(2rem, 5vw, 2.6rem); letter-spacing: -.035em }
+h2 { font-size: 1rem; font-weight: 600; line-height: 1.25; letter-spacing: -.015em }
+p { max-width: 60ch; color: #d1d1d6; text-wrap: pretty }
+aside { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 24px 0 32px; font-size: .9rem }
+aside img { display: block; height: auto }
+aside p { max-width: none }
+a, summary { color: #91caff; text-underline-offset: 3px; cursor: pointer }
+a:hover, summary:hover { color: white }
+:focus-visible { outline: 3px solid white; outline-offset: 4px }
+.gallery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: 26px clamp(14px, 2vw, 24px);
+  align-items: start;
+}
+section { min-width: 0; scroll-margin-top: 32px; overflow-wrap: anywhere }
+section > a { color: white; text-decoration: none }
+section > a:hover h2, section:target h2 { text-decoration: underline }
+section img { width: 100%; height: auto; aspect-ratio: 2/3; object-fit: cover }
+details { font-size: .88rem }
+summary { padding: 8px 0 }
+.sources { display: flex; flex-wrap: wrap; column-gap: 14px }
+.sources a { padding: 6px 0 }
+@media (max-width: 360px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}

@@ -1,4 +1,4 @@
-import { Button, Group, HStack, Text } from "./dist/index.js";
+import { artworkEdge, Button, Group, HStack, Text } from "./dist/index.js";
 export { appear as reveal } from "./dist/index.js";
 import { icon } from "./icons.js";
 import { lyrics } from "./lyrics.js";
@@ -35,7 +35,7 @@ export function timecode(time) {
 export function row(track, queue = false) {
   const { id, title, artist, duration } = track;
   const play = Button({ "data-song":id },
-    art(Group({ as:"span", class:"art" }), id),
+    artworkEdge(art(Group({ as:"span", class:"art" }), id)),
     Group({ as:"span", class:"trackText" }, Text({ as:"strong" }, title), Text({}, artist)),
     Group({ as:"span", class:"badge" }, icon("playing",16)),
   );

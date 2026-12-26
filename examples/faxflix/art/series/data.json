@@ -1,0 +1,787 @@
+[
+  {
+    "id": "severance",
+    "tmdb": 95396,
+    "title": "Severance",
+    "year": 2022,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Mystery"
+    ],
+    "synopsis": "Mark can’t remember a minute of his workday once he leaves the office. Then a stranger at his door claims to be a colleague.",
+    "cast": [
+      "Adam Scott",
+      "Britt Lower",
+      "Patricia Arquette"
+    ],
+    "seasons": [
+      [
+        "Good News About Hell",
+        "Half Loop",
+        "In Perpetuity",
+        "The You You Are"
+      ],
+      [
+        "Hello, Ms. Cobel",
+        "Goodbye, Mrs. Selvig",
+        "Who Is Alive?",
+        "Woe's Hollow"
+      ]
+    ],
+    "poster": "severance-poster.jpg",
+    "landscape": "severance-wide.jpg",
+    "stills": [
+      "severance.jpg"
+    ],
+    "logo": "severance-logo.png",
+    "episodes": [
+      [
+        "severance-1-1.jpg",
+        "severance-1-2.jpg",
+        "severance-1-3.jpg",
+        "severance-1-4.jpg"
+      ],
+      [
+        "severance-2-1.jpg",
+        "severance-2-2.jpg",
+        "severance-2-3.jpg",
+        "severance-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "severance-poster.jpg": "https://image.tmdb.org/t/p/w500/pPHpeI2X1qEd1CS1SeyrdhZ4qnT.jpg",
+      "severance-wide.jpg": "https://image.tmdb.org/t/p/w780/ecl98P5f0S9rrZjTDHhuz1yEZA3.jpg",
+      "severance-logo.png": "https://image.tmdb.org/t/p/w500/yyS1tALk7t3YdTNMOvR5gsnXINA.png",
+      "severance.jpg": "https://image.tmdb.org/t/p/w1280/ixgFmf1X59PUZam2qbAfskx2gQr.jpg",
+      "severance-1-1.jpg": "https://image.tmdb.org/t/p/w780/sP3GZe9j7BY3CAyZGFuZxxnGpN1.jpg",
+      "severance-1-2.jpg": "https://image.tmdb.org/t/p/w780/wIQP0P2tyE7VRIN3xR8Efq7UgKt.jpg",
+      "severance-1-3.jpg": "https://image.tmdb.org/t/p/w780/yezUFOqLt0U3haSYc5gIBzfsPvo.jpg",
+      "severance-1-4.jpg": "https://image.tmdb.org/t/p/w780/dzQJeDznS0I4spAqTImiLH9p252.jpg",
+      "severance-2-1.jpg": "https://image.tmdb.org/t/p/w780/a97vNY8Knu45FLQib0uQZ2VReLy.jpg",
+      "severance-2-2.jpg": "https://image.tmdb.org/t/p/w780/wjlSkqMoLngSO6fv2Ajt2CIeCSi.jpg",
+      "severance-2-3.jpg": "https://image.tmdb.org/t/p/w780/j4AUAq1XJOBmfXsLphZzsCz6pZs.jpg",
+      "severance-2-4.jpg": "https://image.tmdb.org/t/p/w780/mioOOhTaShLd1MPKsmfirbe9AwI.jpg"
+    },
+    "episodeMinutes": [
+      [
+        59,
+        57,
+        60,
+        50
+      ],
+      [
+        54,
+        49,
+        57,
+        54
+      ]
+    ]
+  },
+  {
+    "id": "stranger-things",
+    "tmdb": 66732,
+    "title": "Stranger Things",
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Mystery",
+      "Drama"
+    ],
+    "synopsis": "Three friends searching for a missing boy in rural Indiana find a girl with a shaved head and a terrifying gift.",
+    "cast": [
+      "Winona Ryder",
+      "David Harbour",
+      "Millie Bobby Brown"
+    ],
+    "seasons": [
+      [
+        "Chapter One: The Vanishing of Will Byers",
+        "Chapter Two: The Weirdo on Maple Street",
+        "Chapter Three: Holly, Jolly",
+        "Chapter Four: The Body"
+      ],
+      [
+        "Chapter One: MADMAX",
+        "Chapter Two: Trick or Treat, Freak",
+        "Chapter Three: The Pollywog",
+        "Chapter Four: Will the Wise"
+      ]
+    ],
+    "poster": "stranger-things-poster.jpg",
+    "landscape": "stranger-things-wide.jpg",
+    "stills": [
+      "stranger-things.jpg"
+    ],
+    "logo": "stranger-things-logo.png",
+    "episodes": [
+      [
+        "stranger-things-1-1.jpg",
+        "stranger-things-1-2.jpg",
+        "stranger-things-1-3.jpg",
+        "stranger-things-1-4.jpg"
+      ],
+      [
+        "stranger-things-2-1.jpg",
+        "stranger-things-2-2.jpg",
+        "stranger-things-2-3.jpg",
+        "stranger-things-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "stranger-things-poster.jpg": "https://image.tmdb.org/t/p/w500/uKYUR8GPkKRCksczYDJb3pwZauo.jpg",
+      "stranger-things-wide.jpg": "https://image.tmdb.org/t/p/w780/nviyFKko4Uk1mqHxehvxGhnMHFV.jpg",
+      "stranger-things-logo.png": "https://image.tmdb.org/t/p/w500/uyVM5qGksUzCgwo6UU0UrHex8Oj.png",
+      "stranger-things.jpg": "https://image.tmdb.org/t/p/w1280/9P4IIMYY3HifqeruZq0ZZ9g7YUi.jpg",
+      "stranger-things-1-1.jpg": "https://image.tmdb.org/t/p/w780/cfu5nDMCokikK3qdxR57fhqGMO9.jpg",
+      "stranger-things-1-2.jpg": "https://image.tmdb.org/t/p/w780/8iA56ugQyHZmX81wSsNqwXjCE6F.jpg",
+      "stranger-things-1-3.jpg": "https://image.tmdb.org/t/p/w780/z5Aw2QDOmeEPimhrw9jhCDMHJOe.jpg",
+      "stranger-things-1-4.jpg": "https://image.tmdb.org/t/p/w780/iYKkk1nGIMvpiF4pEjBqK3Rg6Je.jpg",
+      "stranger-things-2-1.jpg": "https://image.tmdb.org/t/p/w780/efz0MgPAxPw11PIeAJNgKKg3Paa.jpg",
+      "stranger-things-2-2.jpg": "https://image.tmdb.org/t/p/w780/3gzPnRilyASmcoSyUKXhaD5ofhr.jpg",
+      "stranger-things-2-3.jpg": "https://image.tmdb.org/t/p/w780/b0Xu5QsjTOxbTffCKcnO36pLRXH.jpg",
+      "stranger-things-2-4.jpg": "https://image.tmdb.org/t/p/w780/vICNwwh6iirRZUe4F8Dppd2NEMj.jpg"
+    },
+    "episodeMinutes": [
+      [
+        48,
+        55,
+        51,
+        50
+      ],
+      [
+        48,
+        56,
+        51,
+        46
+      ]
+    ]
+  },
+  {
+    "id": "the-last-of-us",
+    "tmdb": 100088,
+    "title": "The Last of Us",
+    "year": 2023,
+    "genres": [
+      "Drama",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "synopsis": "Joel takes a job getting a teenager out of a Boston quarantine zone. The two end up crossing a country remade by infection.",
+    "cast": [
+      "Pedro Pascal",
+      "Bella Ramsey",
+      "Gabriel Luna"
+    ],
+    "seasons": [
+      [
+        "When You're Lost in the Darkness",
+        "Infected",
+        "Long, Long Time",
+        "Please Hold to My Hand"
+      ],
+      [
+        "Future Days",
+        "Through the Valley",
+        "The Path",
+        "Day One"
+      ]
+    ],
+    "poster": "the-last-of-us-poster.jpg",
+    "landscape": "the-last-of-us-wide.jpg",
+    "stills": [
+      "the-last-of-us.jpg"
+    ],
+    "logo": "the-last-of-us-logo.png",
+    "episodes": [
+      [
+        "the-last-of-us-1-1.jpg",
+        "the-last-of-us-1-2.jpg",
+        "the-last-of-us-1-3.jpg",
+        "the-last-of-us-1-4.jpg"
+      ],
+      [
+        "the-last-of-us-2-1.jpg",
+        "the-last-of-us-2-2.jpg",
+        "the-last-of-us-2-3.jpg",
+        "the-last-of-us-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "the-last-of-us-poster.jpg": "https://image.tmdb.org/t/p/w500/uKvVjHNqB5VmOrdxqAt2F7J78ED.jpg",
+      "the-last-of-us-wide.jpg": "https://image.tmdb.org/t/p/w780/rYv1xgTI2Vc2CmdBPeWHG3eDayj.jpg",
+      "the-last-of-us-logo.png": "https://image.tmdb.org/t/p/w500/msYtgZbEo8tAOJ37T50kgqulpKf.png",
+      "the-last-of-us.jpg": "https://image.tmdb.org/t/p/w1280/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg",
+      "the-last-of-us-1-1.jpg": "https://image.tmdb.org/t/p/w780/3VeY1k8wFyhcrMyQ8jpGegh9beU.jpg",
+      "the-last-of-us-1-2.jpg": "https://image.tmdb.org/t/p/w780/vGf7chl6XL7o3yYc8A5m3kjz8px.jpg",
+      "the-last-of-us-1-3.jpg": "https://image.tmdb.org/t/p/w780/fmaiMjbLXaeRyq2so0EXf3hrpyc.jpg",
+      "the-last-of-us-1-4.jpg": "https://image.tmdb.org/t/p/w780/nYPkaj0a5m4Y9xHdDADtnzh6zOL.jpg",
+      "the-last-of-us-2-1.jpg": "https://image.tmdb.org/t/p/w780/rNTeUQ0C2eRyOlSoPToHV3adTYb.jpg",
+      "the-last-of-us-2-2.jpg": "https://image.tmdb.org/t/p/w780/y5hH64UU5QSbsVOarLsdk0sD5Rm.jpg",
+      "the-last-of-us-2-3.jpg": "https://image.tmdb.org/t/p/w780/naQJx4p1H8pjnS2fntzK6Jtcak9.jpg",
+      "the-last-of-us-2-4.jpg": "https://image.tmdb.org/t/p/w780/agq0JjJXYJclLH7iQWmVJxUb0CV.jpg"
+    },
+    "episodeMinutes": [
+      [
+        81,
+        53,
+        77,
+        47
+      ],
+      [
+        59,
+        57,
+        57,
+        53
+      ]
+    ]
+  },
+  {
+    "id": "the-bear",
+    "tmdb": 136315,
+    "title": "The Bear",
+    "year": 2022,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "synopsis": "Carmy trades fine dining for his late brother’s Chicago sandwich shop, where the bills are piling up and the crew has its own way of doing things.",
+    "cast": [
+      "Jeremy Allen White",
+      "Ayo Edebiri",
+      "Ebon Moss-Bachrach"
+    ],
+    "seasons": [
+      [
+        "System",
+        "Hands",
+        "Brigade",
+        "Dogs"
+      ],
+      [
+        "Beef",
+        "Pasta",
+        "Sundae",
+        "Honeydew"
+      ]
+    ],
+    "poster": "the-bear-poster.jpg",
+    "landscape": "the-bear-wide.jpg",
+    "stills": [
+      "the-bear.jpg"
+    ],
+    "logo": "the-bear-logo.png",
+    "episodes": [
+      [
+        "the-bear-1-1.jpg",
+        "the-bear-1-2.jpg",
+        "the-bear-1-3.jpg",
+        "the-bear-1-4.jpg"
+      ],
+      [
+        "the-bear-2-1.jpg",
+        "the-bear-2-2.jpg",
+        "the-bear-2-3.jpg",
+        "the-bear-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "the-bear-poster.jpg": "https://image.tmdb.org/t/p/w500/eKfVzzEazSIjJMrw9ADa2x8ksLz.jpg",
+      "the-bear-wide.jpg": "https://image.tmdb.org/t/p/w780/eh7hIGLq7IhddgOPYyprCbz8JtH.jpg",
+      "the-bear-logo.png": "https://image.tmdb.org/t/p/w500/8ZTz2Wj0lE5WoSOqRG8GarhhnY4.png",
+      "the-bear.jpg": "https://image.tmdb.org/t/p/w1280/aZz0AOpYcDyYwfET9k6j3QQXPuS.jpg",
+      "the-bear-1-1.jpg": "https://image.tmdb.org/t/p/w780/dLZ1TQH5fQsWZFw1E6ku7C7nyJR.jpg",
+      "the-bear-1-2.jpg": "https://image.tmdb.org/t/p/w780/3Z0ML8dU4BMuwZIv6aSUsckBGJr.jpg",
+      "the-bear-1-3.jpg": "https://image.tmdb.org/t/p/w780/yJIN2GALYNG5g4qDocswid2wvZO.jpg",
+      "the-bear-1-4.jpg": "https://image.tmdb.org/t/p/w780/i9UekfTojvrbEgtfNNRG7I9SJZZ.jpg",
+      "the-bear-2-1.jpg": "https://image.tmdb.org/t/p/w780/bV51sdguQRlPyXGnvYXrQ6vqfeL.jpg",
+      "the-bear-2-2.jpg": "https://image.tmdb.org/t/p/w780/qolqC6exsNzIWEXKxdtzJUP6fTa.jpg",
+      "the-bear-2-3.jpg": "https://image.tmdb.org/t/p/w780/nX3Ss4VHQzI9VkjgbcrCMpu9Q1.jpg",
+      "the-bear-2-4.jpg": "https://image.tmdb.org/t/p/w780/iLEWUEG5nOZQeNeUY6dKPjuxdOn.jpg"
+    },
+    "episodeMinutes": [
+      [
+        28,
+        32,
+        30,
+        31
+      ],
+      [
+        30,
+        31,
+        27,
+        30
+      ]
+    ]
+  },
+  {
+    "id": "breaking-bad",
+    "tmdb": 1396,
+    "title": "Breaking Bad",
+    "year": 2008,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "synopsis": "After a cancer diagnosis, a chemistry teacher enlists a former student to help him make and sell meth in the New Mexico desert.",
+    "cast": [
+      "Bryan Cranston",
+      "Aaron Paul",
+      "Anna Gunn"
+    ],
+    "seasons": [
+      [
+        "Pilot",
+        "Cat's in the Bag...",
+        "...And the Bag's in the River",
+        "Cancer Man"
+      ],
+      [
+        "Seven Thirty-Seven",
+        "Grilled",
+        "Bit by a Dead Bee",
+        "Down"
+      ]
+    ],
+    "poster": "breaking-bad-poster.jpg",
+    "landscape": "breaking-bad-wide.jpg",
+    "stills": [
+      "breaking-bad.jpg"
+    ],
+    "logo": "breaking-bad-logo.png",
+    "episodes": [
+      [
+        "breaking-bad-1-1.jpg",
+        "breaking-bad-1-2.jpg",
+        "breaking-bad-1-3.jpg",
+        "breaking-bad-1-4.jpg"
+      ],
+      [
+        "breaking-bad-2-1.jpg",
+        "breaking-bad-2-2.jpg",
+        "breaking-bad-2-3.jpg",
+        "breaking-bad-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "breaking-bad-poster.jpg": "https://image.tmdb.org/t/p/w500/anFx9aTOOYqgS3v7x3R84Kz67ly.jpg",
+      "breaking-bad-wide.jpg": "https://image.tmdb.org/t/p/w780/whL1DXc6TDGYxtuvVRKRCRWvqni.jpg",
+      "breaking-bad-logo.png": "https://image.tmdb.org/t/p/w500/chw44B2VnLha8iiTdyZcIW0ZELC.png",
+      "breaking-bad.jpg": "https://image.tmdb.org/t/p/w1280/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg",
+      "breaking-bad-1-1.jpg": "https://image.tmdb.org/t/p/w780/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg",
+      "breaking-bad-1-2.jpg": "https://image.tmdb.org/t/p/w780/AbMoecO0ZZio0LcgeLxlzdyGs6X.jpg",
+      "breaking-bad-1-3.jpg": "https://image.tmdb.org/t/p/w780/n8Dah3Tc1vlc4i7bQ9zYPWaFO0e.jpg",
+      "breaking-bad-1-4.jpg": "https://image.tmdb.org/t/p/w780/i5BAJVhuIWfkoSqDID6FnQNCTVc.jpg",
+      "breaking-bad-2-1.jpg": "https://image.tmdb.org/t/p/w780/6Uo1z56uKnX60JXvYYFWACHR31u.jpg",
+      "breaking-bad-2-2.jpg": "https://image.tmdb.org/t/p/w780/th3SNe0gNgRguv8VveLd4f2JcaH.jpg",
+      "breaking-bad-2-3.jpg": "https://image.tmdb.org/t/p/w780/abgJTOWYPdZGxAWhsg6lmtM8qcU.jpg",
+      "breaking-bad-2-4.jpg": "https://image.tmdb.org/t/p/w780/gMXeL0qcQZi5Tfd4UhnkRJeI9oa.jpg"
+    },
+    "episodeMinutes": [
+      [
+        59,
+        49,
+        49,
+        49
+      ],
+      [
+        48,
+        48,
+        47,
+        48
+      ]
+    ]
+  },
+  {
+    "id": "ted-lasso",
+    "tmdb": 97546,
+    "title": "Ted Lasso",
+    "year": 2020,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "synopsis": "An American football coach takes over a struggling English soccer club, unaware that its owner is counting on him to fail.",
+    "cast": [
+      "Jason Sudeikis",
+      "Hannah Waddingham",
+      "Brett Goldstein"
+    ],
+    "seasons": [
+      [
+        "Pilot",
+        "Biscuits",
+        "Trent Crimm: The Independent",
+        "For the Children"
+      ],
+      [
+        "Goodbye Earl",
+        "Lavender",
+        "Do the Right-est Thing",
+        "Carol of the Bells"
+      ]
+    ],
+    "poster": "ted-lasso-poster.jpg",
+    "landscape": "ted-lasso-wide.jpg",
+    "stills": [
+      "ted-lasso.jpg"
+    ],
+    "logo": "ted-lasso-logo.png",
+    "episodes": [
+      [
+        "ted-lasso-1-1.jpg",
+        "ted-lasso-1-2.jpg",
+        "ted-lasso-1-3.jpg",
+        "ted-lasso-1-4.jpg"
+      ],
+      [
+        "ted-lasso-2-1.jpg",
+        "ted-lasso-2-2.jpg",
+        "ted-lasso-2-3.jpg",
+        "ted-lasso-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "ted-lasso-poster.jpg": "https://image.tmdb.org/t/p/w500/uRHsiw1wLxPHFXkkv4Ix1s0O6f4.jpg",
+      "ted-lasso-wide.jpg": "https://image.tmdb.org/t/p/w780/dxr5O0Obw7mjdvGwP8iaIeKyX58.jpg",
+      "ted-lasso.jpg": "https://image.tmdb.org/t/p/w1280/nE94ejEbzNCU48bW1oju0dqBONz.jpg",
+      "ted-lasso-logo.png": "https://image.tmdb.org/t/p/w500/iNudegFbTBAGBB529k7wGVivqE4.png",
+      "ted-lasso-1-1.jpg": "https://image.tmdb.org/t/p/w780/8YJqx02JNMu9gNX7Ok7qgaNJJgl.jpg",
+      "ted-lasso-1-2.jpg": "https://image.tmdb.org/t/p/w780/2pNZYWhkY0DdUyVU8FEaYDSSfTW.jpg",
+      "ted-lasso-1-3.jpg": "https://image.tmdb.org/t/p/w780/N280y3IWDEEimlOVxmvRljkKIN.jpg",
+      "ted-lasso-1-4.jpg": "https://image.tmdb.org/t/p/w780/fbWzpmQlFENbnS6GbvHZhzywozo.jpg",
+      "ted-lasso-2-1.jpg": "https://image.tmdb.org/t/p/w780/aF1iNdd5TPohcgju8Rp2bd1Xw2j.jpg",
+      "ted-lasso-2-2.jpg": "https://image.tmdb.org/t/p/w780/87k8iaXYpfzpCkHpZ80naE4K6z4.jpg",
+      "ted-lasso-2-3.jpg": "https://image.tmdb.org/t/p/w780/jkCAUGWBTXC1WCN8qtEV1XXGAIb.jpg",
+      "ted-lasso-2-4.jpg": "https://image.tmdb.org/t/p/w780/4QqNRZm2znQqRUR4yfzvhWZTvk6.jpg"
+    },
+    "episodeMinutes": [
+      [
+        33,
+        32,
+        33,
+        36
+      ],
+      [
+        39,
+        37,
+        40,
+        33
+      ]
+    ]
+  },
+  {
+    "id": "arcane",
+    "tmdb": 94605,
+    "title": "Arcane",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Action"
+    ],
+    "synopsis": "Two sisters from the undercity find themselves on opposite sides of a fight over who gets to wield a new kind of magic.",
+    "cast": [
+      "Hailee Steinfeld",
+      "Ella Purnell",
+      "Kevin Alejandro"
+    ],
+    "seasons": [
+      [
+        "Welcome to the Playground",
+        "Some Mysteries Are Better Left Unsolved",
+        "The Base Violence Necessary for Change",
+        "Happy Progress Day!"
+      ],
+      [
+        "Heavy Is the Crown",
+        "Watch It All Burn",
+        "Finally Got the Name Right",
+        "Paint the Town Blue"
+      ]
+    ],
+    "poster": "arcane-poster.jpg",
+    "landscape": "arcane-wide.jpg",
+    "stills": [
+      "arcane.jpg"
+    ],
+    "logo": "arcane-logo.png",
+    "episodes": [
+      [
+        "arcane-1-1.jpg",
+        "arcane-1-2.jpg",
+        "arcane-1-3.jpg",
+        "arcane-1-4.jpg"
+      ],
+      [
+        "arcane-2-1.jpg",
+        "arcane-2-2.jpg",
+        "arcane-2-3.jpg",
+        "arcane-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "arcane-poster.jpg": "https://image.tmdb.org/t/p/w500/87C0wecB8bHb1PsrKBI4kJiEkgV.jpg",
+      "arcane-wide.jpg": "https://image.tmdb.org/t/p/w780/jFrl6IzKHnDDXFUowZAElSgKhmM.jpg",
+      "arcane.jpg": "https://image.tmdb.org/t/p/w1280/5cvnxEHT3e39DvT6ARw4GNCFrB0.jpg",
+      "arcane-logo.png": "https://image.tmdb.org/t/p/w500/jXLNOzeEA8AoJy92dJTUUZXTMxK.png",
+      "arcane-1-1.jpg": "https://image.tmdb.org/t/p/w780/g7dMkFJvJECDYoL0TRzGQCfF3xD.jpg",
+      "arcane-1-2.jpg": "https://image.tmdb.org/t/p/w780/1uubdoW7nPtpYS6T59COLEKDB7A.jpg",
+      "arcane-1-3.jpg": "https://image.tmdb.org/t/p/w780/zCc7AEH53aH8r61F5f9DkIQGeZC.jpg",
+      "arcane-1-4.jpg": "https://image.tmdb.org/t/p/w780/b0EGdWDOFxbhaGwlJ11vO2h0az6.jpg",
+      "arcane-2-1.jpg": "https://image.tmdb.org/t/p/w780/AKzTyLJkQEuftVNIuh0gcJCbDl.jpg",
+      "arcane-2-2.jpg": "https://image.tmdb.org/t/p/w780/z2MSNefctJYAYGdPJQUcxRcZWTh.jpg",
+      "arcane-2-3.jpg": "https://image.tmdb.org/t/p/w780/yviHRrcS5YcojBvWMLBLv5ZSUG6.jpg",
+      "arcane-2-4.jpg": "https://image.tmdb.org/t/p/w780/66ZXA49SlSLv6OBUsXhUjeDVyca.jpg"
+    },
+    "episodeMinutes": [
+      [
+        44,
+        41,
+        45,
+        41
+      ],
+      [
+        41,
+        40,
+        41,
+        40
+      ]
+    ]
+  },
+  {
+    "id": "the-mandalorian",
+    "tmdb": 82856,
+    "title": "The Mandalorian",
+    "year": 2019,
+    "genres": [
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "synopsis": "A bounty hunter on the fringes of the galaxy breaks his guild’s code to protect a child with a mysterious gift.",
+    "cast": [
+      "Pedro Pascal",
+      "Katee Sackhoff",
+      "Carl Weathers"
+    ],
+    "seasons": [
+      [
+        "Chapter 1: The Mandalorian",
+        "Chapter 2: The Child",
+        "Chapter 3: The Sin",
+        "Chapter 4: Sanctuary"
+      ],
+      [
+        "Chapter 9: The Marshal",
+        "Chapter 10: The Passenger",
+        "Chapter 11: The Heiress",
+        "Chapter 12: The Siege"
+      ]
+    ],
+    "poster": "the-mandalorian-poster.jpg",
+    "landscape": "the-mandalorian-wide.jpg",
+    "stills": [
+      "the-mandalorian.jpg"
+    ],
+    "logo": "the-mandalorian-logo.png",
+    "episodes": [
+      [
+        "the-mandalorian-1-1.jpg",
+        "the-mandalorian-1-2.jpg",
+        "the-mandalorian-1-3.jpg",
+        "the-mandalorian-1-4.jpg"
+      ],
+      [
+        "the-mandalorian-2-1.jpg",
+        "the-mandalorian-2-2.jpg",
+        "the-mandalorian-2-3.jpg",
+        "the-mandalorian-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "the-mandalorian-poster.jpg": "https://image.tmdb.org/t/p/w500/sWgBv7LV2PRoQgkxwlibdGXKz1S.jpg",
+      "the-mandalorian-wide.jpg": "https://image.tmdb.org/t/p/w780/wXDXW4wJnvs5qHEXEZSLtUEzRjX.jpg",
+      "the-mandalorian.jpg": "https://image.tmdb.org/t/p/w1280/9zcbqSxdsRMZWHYtyCd1nXPr2xq.jpg",
+      "the-mandalorian-logo.png": "https://image.tmdb.org/t/p/w500/lPaux407iZ85GADTeFV2wc5yBxQ.png",
+      "the-mandalorian-1-1.jpg": "https://image.tmdb.org/t/p/w780/gz1hIpFhZB8tjsdYQQt9MGgPhI.jpg",
+      "the-mandalorian-1-2.jpg": "https://image.tmdb.org/t/p/w780/b8y9qAq2ZdU27Ua1lJxyNQbmzQE.jpg",
+      "the-mandalorian-1-3.jpg": "https://image.tmdb.org/t/p/w780/gzunWyk3j7dLbbVUc0CRqlGBxV4.jpg",
+      "the-mandalorian-1-4.jpg": "https://image.tmdb.org/t/p/w780/cKyE2gtQT5zIpLQHnD3mFNWrKud.jpg",
+      "the-mandalorian-2-1.jpg": "https://image.tmdb.org/t/p/w780/n6oeOfj8jMPbXZ2E2QTVXYt5cvO.jpg",
+      "the-mandalorian-2-2.jpg": "https://image.tmdb.org/t/p/w780/kAuS7h8qVLokHcKpSwZMum4PhC2.jpg",
+      "the-mandalorian-2-3.jpg": "https://image.tmdb.org/t/p/w780/gnZOQajf33N3BzRouIZU3NM45TY.jpg",
+      "the-mandalorian-2-4.jpg": "https://image.tmdb.org/t/p/w780/j31rD97OZj5ji5HEyJXAwzE1ahP.jpg"
+    },
+    "episodeMinutes": [
+      [
+        41,
+        34,
+        39,
+        43
+      ],
+      [
+        56,
+        43,
+        37,
+        41
+      ]
+    ]
+  },
+  {
+    "id": "loki",
+    "tmdb": 84958,
+    "title": "Loki",
+    "year": 2021,
+    "genres": [
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "synopsis": "Loki slips away with the Tesseract and lands in the custody of bureaucrats who police time itself.",
+    "cast": [
+      "Tom Hiddleston",
+      "Sophia Di Martino",
+      "Owen Wilson"
+    ],
+    "seasons": [
+      [
+        "Glorious Purpose",
+        "The Variant",
+        "Lamentis",
+        "The Nexus Event"
+      ],
+      [
+        "Ouroboros",
+        "Breaking Brad",
+        "1893",
+        "Heart of the TVA"
+      ]
+    ],
+    "poster": "loki-poster.jpg",
+    "landscape": "loki-wide.jpg",
+    "stills": [
+      "loki.jpg"
+    ],
+    "logo": "loki-logo.png",
+    "episodes": [
+      [
+        "loki-1-1.jpg",
+        "loki-1-2.jpg",
+        "loki-1-3.jpg",
+        "loki-1-4.jpg"
+      ],
+      [
+        "loki-2-1.jpg",
+        "loki-2-2.jpg",
+        "loki-2-3.jpg",
+        "loki-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "loki-poster.jpg": "https://image.tmdb.org/t/p/w500/oJdVHUYrjdS2IqiNztVIP4GPB1p.jpg",
+      "loki-wide.jpg": "https://image.tmdb.org/t/p/w780/kXja7L9cRlsRmINMpxyWEdp9r3u.jpg",
+      "loki.jpg": "https://image.tmdb.org/t/p/w1280/q3jHCb4dMfYF6ojikKuHd6LscxC.jpg",
+      "loki-logo.png": "https://image.tmdb.org/t/p/w500/6yb7XUr6l7ctCwf8OJ9NN5brQ53.png",
+      "loki-1-1.jpg": "https://image.tmdb.org/t/p/w780/gxh0k3aADsYkt9tgkfm2kGn2qQj.jpg",
+      "loki-1-2.jpg": "https://image.tmdb.org/t/p/w780/gqpcfkdmSsm6xiX2EsLkwUvA8g8.jpg",
+      "loki-1-3.jpg": "https://image.tmdb.org/t/p/w780/aTjfWml9Prd8cUB9cfk8yOAEh7v.jpg",
+      "loki-1-4.jpg": "https://image.tmdb.org/t/p/w780/niIXLqEr98mnQuYuMuEvq9Y6OQa.jpg",
+      "loki-2-1.jpg": "https://image.tmdb.org/t/p/w780/5c1FcOnGJgd7xBsRdnrD2KiaKLM.jpg",
+      "loki-2-2.jpg": "https://image.tmdb.org/t/p/w780/teNLlVV8GEi56knCVGur1nlPkyo.jpg",
+      "loki-2-3.jpg": "https://image.tmdb.org/t/p/w780/1LWyxNX7B5TWfJUB6gw3UFPZOF2.jpg",
+      "loki-2-4.jpg": "https://image.tmdb.org/t/p/w780/5BKvxpb9igCIPdLU5oo3Db46D3Y.jpg"
+    },
+    "episodeMinutes": [
+      [
+        53,
+        56,
+        44,
+        50
+      ],
+      [
+        48,
+        52,
+        56,
+        51
+      ]
+    ]
+  },
+  {
+    "id": "the-white-lotus",
+    "tmdb": 111803,
+    "title": "The White Lotus",
+    "year": 2021,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "synopsis": "At a chain of luxury resorts, a week of small indignities and private grudges builds toward a death.",
+    "cast": [
+      "Jennifer Coolidge",
+      "Jon Gries",
+      "Natasha Rothwell"
+    ],
+    "seasons": [
+      [
+        "Arrivals",
+        "New Day",
+        "Mysterious Monkeys",
+        "Recentering"
+      ],
+      [
+        "Ciao",
+        "Italian Dream",
+        "Bull Elephants",
+        "In the Sandbox"
+      ]
+    ],
+    "poster": "the-white-lotus-poster.jpg",
+    "landscape": "the-white-lotus-wide.jpg",
+    "stills": [
+      "the-white-lotus.jpg"
+    ],
+    "logo": "the-white-lotus-logo.png",
+    "episodes": [
+      [
+        "the-white-lotus-1-1.jpg",
+        "the-white-lotus-1-2.jpg",
+        "the-white-lotus-1-3.jpg",
+        "the-white-lotus-1-4.jpg"
+      ],
+      [
+        "the-white-lotus-2-1.jpg",
+        "the-white-lotus-2-2.jpg",
+        "the-white-lotus-2-3.jpg",
+        "the-white-lotus-2-4.jpg"
+      ]
+    ],
+    "sources": {
+      "the-white-lotus-poster.jpg": "https://image.tmdb.org/t/p/w500/gbSaK9v1CbcYH1ISgbM7XObD2dW.jpg",
+      "the-white-lotus-wide.jpg": "https://image.tmdb.org/t/p/w780/lGkO80PMR1UelwzJKtrDUKDHuKq.jpg",
+      "the-white-lotus.jpg": "https://image.tmdb.org/t/p/w1280/qVBIAcZkK5j6WRq7JehJcOMbdgb.jpg",
+      "the-white-lotus-logo.png": "https://image.tmdb.org/t/p/w500/2SwIOcXZ4you4EjPCAw7IucCsgX.png",
+      "the-white-lotus-1-1.jpg": "https://image.tmdb.org/t/p/w780/5AkJFSmfPHQDovs23M84p9FPjqy.jpg",
+      "the-white-lotus-1-2.jpg": "https://image.tmdb.org/t/p/w780/116eiqnFbU00ZCSwLY5u6MMRFXq.jpg",
+      "the-white-lotus-1-3.jpg": "https://image.tmdb.org/t/p/w780/d691M8RaRbWVJPGVZPAjzS5StL0.jpg",
+      "the-white-lotus-1-4.jpg": "https://image.tmdb.org/t/p/w780/rBe2XfUlVDNraQbRdrjv3wDX4B0.jpg",
+      "the-white-lotus-2-1.jpg": "https://image.tmdb.org/t/p/w780/jZc5svMVSRjStSWIZ4C4XgukbXr.jpg",
+      "the-white-lotus-2-2.jpg": "https://image.tmdb.org/t/p/w780/b0nK8LtprAJIdi04F0ZTgJMJ7nz.jpg",
+      "the-white-lotus-2-3.jpg": "https://image.tmdb.org/t/p/w780/rtSmCH9xGCze8rEOyvPTQ8Z7CSI.jpg",
+      "the-white-lotus-2-4.jpg": "https://image.tmdb.org/t/p/w780/j6yJvMRPt8WyDuD0m4Q2hkJxRGA.jpg"
+    },
+    "episodeMinutes": [
+      [
+        55,
+        57,
+        59,
+        59
+      ],
+      [
+        60,
+        57,
+        61,
+        61
+      ]
+    ]
+  }
+]

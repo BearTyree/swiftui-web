@@ -176,6 +176,19 @@ Keyboard focus raises the artwork. For persistent selection, set `aria-current` 
 
 The optional `glassEdge` adds a reflection along the continuous contour and a soft exterior shadow. It leaves the center clear. Omit the option for the plain lift. Set `--ui-lift-intensity` from 0 to 1 on the artwork wrapper to soften the reflection, shadow and tilt together. The default is 1. The scale and spring timing stay independent.
 
+For a fine inset edge without a shadow, apply `artworkEdge` to the container around an image. It follows the container’s corner radii and color scheme as the view resizes. You can use it on its own or inside a plain `focusLift`.
+
+```ts
+import { Group, Image, artworkEdge } from "swiftui-web-engines";
+
+const cover = artworkEdge(Group({ cornerRadius: 8 },
+  Image({ src: "/cover.jpg", alt: "Low Tide", style: "display:block;width:100%" })));
+```
+
+## Compact playback controls
+
+Use `Slider({ thumbVisibility: "onInteraction", "aria-label": "Playback position" }, seek)` to show the thumb during hover, keyboard focus and dragging. The track stays visible and the native range input keeps its hit area. The default is `"always"`.
+
 ## Page through artwork
 
 Use `attachPaging` for input and `attachPagerMotion` for the track’s spring. Clip the viewport with `overflow: hidden` and give it `touch-action: pan-y pinch-zoom` and `user-select: none`. For this looping example, put three equal pages in a viewport-wide track styled `display: flex`, `position: relative` and `left: -100%`. Give each page `flex: 0 0 100%`. The middle page is the selection.

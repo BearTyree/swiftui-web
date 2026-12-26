@@ -231,7 +231,22 @@ Use `swift run --package-path examples/native Parks` on a Mac with the Swift too
 
 ## Build the demo site
 
-Run `npm ci` and `npm run build:demos`. Serve `build/pages/` over HTTP to try the gallery and four independent apps. Cloudflare Pages uses that same directory as its static output. For example, `python3 -m http.server 8080 --bind 127.0.0.1 --directory build/pages` serves the gallery at [localhost](http://127.0.0.1:8080/).
+Run `npm ci` and `npm run build:demos`. Serve `build/pages/` over HTTP to try the gallery and five independent apps. Cloudflare Pages uses that same directory as its static output. For example, `python3 -m http.server 8080 --bind 127.0.0.1 --directory build/pages` serves the gallery at [localhost](http://127.0.0.1:8080/).
+
+### Faxflix
+
+Browse the [film and TV catalog](examples/faxflix/) at [localhost:8080/faxflix/](http://127.0.0.1:8080/faxflix/). Search by title, open a season or scrub through an artwork preview. Playback is simulated and progress resets on reload. The static build includes TMDB posters, title logos, backdrops, episode stills and [image credits](http://127.0.0.1:8080/faxflix/credits.html).
+
+The horizontal shelves and search use English widescreen posters with the title in the image. The carousel uses separate backdrops and title logos. The catalog samples four episodes from each of the first two seasons of every show. Episode durations are in whole minutes from TMDB. The [TMDB attribution and usage terms](https://developer.themoviedb.org/docs/faq) apply to this artwork separately from the library code.
+
+Run `npm run test:demos` to check the static catalog with delayed stylesheets, verify that the footer stays reachable and catch unexpected network requests. Set `BROWSER=webkit` or `BROWSER=firefox` to change engines.
+
+[![Faxflix movie browser](examples/gallery/faxflix.jpg)](examples/faxflix/)
+
+### Controls used by the demos
+
+- Spring Lab uses `Picker({ name, value, "aria-label": "Spring preset" }, options)` for a segmented control. Each option has a `label`, a string `value` and an optional `disabled` flag. The segments use native radio inputs, so give each group a unique name within its form.
+- Vista uses `attachScrollDrag(row, { verticalWheel: true })` to scroll a horizontal strip with a mouse wheel. At the ends, the page can scroll normally. Touch scrolling stays native. Call the returned function to detach the gesture.
 
 ## Run locally
 

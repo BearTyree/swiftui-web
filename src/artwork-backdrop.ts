@@ -327,7 +327,7 @@ export function attachArtworkBackdrop(host: HTMLElement, {
   canvas.dataset.view = "ArtworkBackdrop";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = `position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;
-    filter:blur(.55px) saturate(115%) contrast(var(--glass-contrast,1)) brightness(var(--glass-brightness,${1-tint}))`;
+    filter:blur(var(--glass-artwork-blur,.55px)) saturate(115%) contrast(var(--glass-contrast,1)) brightness(var(--glass-brightness,${1-tint}))`;
   const scene = doc.createElement("canvas");
   const ctx = scene.getContext("2d", {willReadFrequently:true});
   const output = canvas.getContext("2d");

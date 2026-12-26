@@ -1,6 +1,6 @@
 import { icon } from "./icons.js";
 import {
-  State, mountView, glassEffect, FileImporter, Button, FullScreenCover, Grid, Group, HStack, Image, Inspector, Label,
+  State, mountView, artworkEdge, glassEffect, FileImporter, Button, FullScreenCover, Grid, Group, HStack, Image, Inspector, Label,
   List, NavigationSplitView, ScrollView, Section, Tab, TabBar, tabViewBottomAccessory, scrollEdgeEffect, Text, TextField, Toolbar, VStack,
 } from "./dist/index.js";
 
@@ -13,7 +13,6 @@ function iconButton(symbol, label, attributes = {}) {
 
 function sidebar() {
   return VStack({ as: "aside", alignment:"stretch", id: "sidebar" },
-    HStack({ class: "brand" }, Text({},icon("wave")), "Coda"),
     List({ as: "nav", id: "sideNav", "aria-label": "Browse" }),
     Button({ id: "import", class: "navRow", "data-import": true },
       Text({},icon("plusCircle")), "Import music"));
@@ -35,15 +34,14 @@ function lensButton(attributes) {
 
 function home() {
   return Section({ id: "home", "aria-labelledby": "heading" },
-    Group({ id: "feature" },
+    artworkEdge(Group({ id: "feature", cornerRadius:8 },
       Image({ id: "hero", src: "./assets/coast.png", alt: "", fetchpriority: "high" }),
       VStack({ class: "featureCopy" },
-        Text({ as: "div", class: "pretitle" }, "Featured single"),
         Text({ as: "h2" }, "Low Tide"),
         Text({ as: "p" }, "Lyra Vale"),
         HStack({ class: "featureActions", spacing:11 },
           lensButton({ id: "featuredPlay" }),
-          lensButton({ id: "heroHeart", "data-fav": 0, "aria-label": "Favorite Low Tide" })))),
+          lensButton({ id: "heroHeart", "data-fav": 0, "aria-label": "Favorite Low Tide" }))))),
     HStack({ class: "sectionHead" },
       Text({ as: "h2" }, "New Releases"),
       HStack({ class: "railNav" },
@@ -77,14 +75,14 @@ function dock(scrollView, onSelect) {
   const accessory = Section({ id: "dock", "aria-label": "Mini player" },
       HStack({ class: "miniInfo" },
         Button({ id: "miniOpen", pressedScale:1, "aria-label": "Open Now Playing" },
-          Group({ as: "span", id: "thumb", class: "art" }), trackText(false)),
-        Button({ class: "miniFav", "data-current-fav": true })),
+          artworkEdge(Group({ as: "span", id: "thumb", class: "art" })), trackText(false))),
       Group({ id: "miniControls" }),
       HStack({ class: "extras" },
-        Group({ id: "miniVolume" }),
+        Button({ class: "miniFav", "data-current-fav": true }),
         iconButton("lyrics", "Show lyrics", { id: "miniLyrics" }),
         iconButton("queue", "Open queue", { "data-queue": true }),
-        iconButton("expand", "Expand player", { id: "expand" })));
+        iconButton("expand", "Expand player", { id: "expand" }),
+        Group({ id: "miniVolume" })));
   return tabViewBottomAccessory(bar, accessory,{
     scrollView, selection:selectedTab.projectedValue, tabBarMinimizeBehavior:"onScrollDown", onSelect,
   });
@@ -100,7 +98,7 @@ function player() {
       iconButton("queue", "Open queue", { "data-queue": true })),
     Grid({ class: "stage" },
       Group({ class: "visual" },
-        Group({ id: "cover" }, Group({ id: "faces" }, artwork(), artwork(), artwork())),
+        artworkEdge(Group({ id: "cover" }, Group({ id: "faces" }, artwork(), artwork(), artwork()))),
         ScrollView({ id: "lines", "data-gesture-ignore": true, hidden: true })),
       Section({ class: "controller fade" },
         HStack({ class: "byline" }, trackText(true), Button({ "data-current-fav": true })),

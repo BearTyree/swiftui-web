@@ -1,20 +1,17 @@
 import {
-  animateLayout, attachButtonStyle, attachDragGesture, attachMotion, attachNavigationStack, attachTabView,
-  attachRoundedClip, attachSheet, observeEnvironment, RoundedRectangle, Spring,
-} from "/dist/index.js";
+  Button, FullScreenCover, Group, HStack, Image, Label, List, ScrollView, Section, State,
+  Tab, TabBar, Text, TextField, Toolbar, VStack, animateLayout, attachNavigationStack,
+  attachScrollDrag, attachSheet, attachTabView, glassEffect, mountView, observeEnvironment,
+  scrollEdgeEffect, symbolTransition,
+} from "./dist/index.js";
 import { icon } from "./icons.js";
 
-const $ = (selector, scope = document) => scope.querySelector(selector);
-const all = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const sample = await fetch("/parks.json").then(r => r.json());
+const photosPath = new URL("./photos/", document.baseURI).pathname;
+const sample = await fetch("./parks.json").then(response => response.json()).catch(() => []);
 const byID = new Map(sample.map(park => [park.id, park]));
-const titleOrder = (a, b) => a.name.localeCompare(b.name);
 const photos = sample.slice(0, 3);
-const home = $("#home"), slides = $("#slides"), dots = $("#dots");
-const search = $('#search input');
-const tabs = all("nav button");
-const named = id => document.getElementById(id);
+const titleOrder = (a, b) => a.name.localeCompare(b.name);
 
 function get(key) {
   try { return localStorage.getItem("parks." + key); } catch { return null; }
@@ -32,77 +29,116 @@ function applyTheme() {
   stopObserving = observeEnvironment(document.body, { theme: glass ? "liquidGlass" : "classic" });
 }
 applyTheme();
-home.classList.toggle("compact", compact);
-// Reuse the exact G² paths across all fixed-size thumbnails. Only the fluid
-// featured photos and the sheet need resize observation.
-for (const [size, cornerRadius] of [[66, 14], [48, 10], [43, 10]]) {
-  const {clipPath} = RoundedRectangle({ width: size, height: size, cornerRadius });
-  document.body.style.setProperty("--thumbnail-" + size, clipPath);
-}
 
-function element(tag, className, html) {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.innerHTML = html;
-  return node;
-}
-function bindButtons(scope) {
-  for (const button of all("button", scope)) {
-    if (button.matches("#dots button")) continue;
-    const pressedScale = button.matches(".round, nav button") ? 0.89 : button.matches(".photo") ? 0.985 : 0.975;
-    attachButtonStyle(button, { pressedScale });
-  }
-}
-function image(park, index) {
+function image(park, index, priority = "auto") {
   const file = park.id + (index === undefined ? "" : "-" + index);
-  return '<img draggable="false" alt="" src="/photos/' + file + '.jpg">';
+  return Image({ draggable: "false", alt: "", src: photosPath + file + ".jpg", fetchpriority: priority });
 }
-function state(park) {
-  return '<span class="state">' + icon("pin") + park.state + '</span>';
+function roundButton(symbol, label, props) {
+  return glassEffect(Button({
+    class: "round", cornerStyle: "circular", "aria-label": label, pressedScale: .89, ...props,
+  }, icon(symbol)), { artwork: false });
 }
 function saveButton(park) {
-  return '<button class="round material" data-save="' + park.id + '" aria-label="Save ' + park.name +
-    '" aria-pressed="' + saved.has(park.id) + '">' + icon("bookmark") + '</button>';
-}
-function pulse(el) {
-  if (!el || reduce.matches) return;
-  const spring = attachMotion(el, { property: "scale", initialValue: 0.68 });
-  void spring.animate(1, { spring: Spring.bouncy({ duration: 0.27, extraBounce: 0.16 }) })
-    .then(() => spring.dispose());
+  return roundButton(saved.has(park.id) ? "saved" : "bookmark", "Save " + park.name, {
+    "data-save": park.id, "aria-pressed": saved.has(park.id), action: () => toggleSaved(park.id),
+  });
 }
 function toggleSaved(id) {
   if (saved.has(id)) saved.delete(id);
   else saved.add(id);
   remember("saved", [...saved].join(","));
-  for (const item of all("[data-save]")) {
+  for (const item of document.querySelectorAll("[data-save]")) {
     if (item.dataset.save !== id) continue;
     item.setAttribute("aria-pressed", saved.has(id));
-    // Replace the symbol so consecutive taps can interrupt a previous pulse.
-    item.innerHTML = icon("bookmark");
-    pulse($("svg", item));
+    void symbolTransition(item, icon(saved.has(id) ? "saved" : "bookmark"));
   }
   refreshList("saved");
   if (order === "saved") refreshList("explore");
 }
-for (const node of all("[data-icon]")) node.innerHTML = icon(node.dataset.icon);
 
-// Featured photos use the browser's native horizontal scrolling and snapping.
-for (const [i, park] of photos.entries()) {
-  const card = element("div", "feature",
-    '<button class="photo" data-park="' + park.id + '" aria-label="Open ' + park.name + '">' +
-    image(park) + '<span class="caption"><b>' + park.name + '</b>' + state(park) + '</span></button>' + saveButton(park));
-  slides.append(card);
-  attachRoundedClip($(".photo", card), { cornerRadius: 24 });
-  const dot = element("button", "", "");
-  dot.setAttribute("aria-label", "Show " + park.name);
-  dot.onclick = () => reveal(i);
-  dots.append(dot);
+function featured(park, index) {
+  const card = Group({ class: "feature" },
+    Button({
+      class: "photo", cornerRadius: 24, pressedScale: .985, "aria-label": "Open " + park.name,
+      action: () => go(park, undefined, card),
+    }, image(park, undefined, index === 0 ? "high" : "auto"),
+    VStack({ as: "span", class: "caption", alignment: "leading", spacing: 4 },
+      Text({ as: "b" }, park.name), Text({ class: "state" }, park.state))),
+    saveButton(park));
+  return card;
 }
+const slides = ScrollView({ id: "slides" }, ...photos.map(featured));
+const dots = HStack({ id: "dots", role: "group", "aria-label": "Choose featured park" },
+  ...photos.map((park, i) => Button({
+    "aria-label": "Show " + park.name,
+    action: () => slides.scrollTo({ left: step() * i, behavior: reduce.matches ? "instant" : "smooth" }),
+  })));
+const query = new State("");
+const search = TextField({
+  type: "search", autocomplete: "off", "aria-label": "Search parks, states and places",
+  placeholder: "Parks, states and places",
+}, query.projectedValue);
+
+function tab(id, title, symbol, ...content) {
+  const button = Tab(title, id, icon(symbol));
+  button.dataset.tab = id;
+  const list = List({ as: "ul", class: "list" });
+  const panel = ScrollView({ as: "section", class: "tab", id, "aria-labelledby": id + "-title" },
+    HStack({ as: "header" }, Text({ as: "h1", id: id + "-title" }, title),
+      id === "explore" && roundButton("settings", "Settings", {
+        id: "settings", "aria-haspopup": "dialog", action: settings,
+      })),
+    ...content, list);
+  return { button, panel, list };
+}
+const tabs = [
+  tab("explore", "Explore", "binoculars",
+    sample.length ? Section({ id: "featured", "aria-label": "Featured parks", "aria-roledescription": "carousel" },
+      slides, dots) : Group({ class: "empty", role: "alert" },
+      Text({ as: "h2" }, "Parks couldn’t load"),
+      Button({ action: () => location.reload() }, "Try again")),
+    sample.length > 0 && HStack({ class: "section-head" },
+      Text({ as: "h2" }, "All Parks"),
+      Button({ class: "sort", "aria-label": "Sort parks", "aria-haspopup": "dialog", action: sortParks }, icon("sort")))),
+  tab("saved", "Saved", "bookmark",
+    Group({ class: "empty" }, icon("bookmark"), Text({ as: "h2" }, "No saved parks"),
+      Text({ as: "p" }, "Tap the bookmark on a park to keep it here."),
+      Button({ id: "discover", action: () => tabView.select(0) }, "Explore parks"))),
+  tab("search", "Search", "search",
+    Label({ class: "field" }, icon("search"), search),
+    Group({ class: "empty", hidden: true }, icon("search"), Text({ as: "h2" }, "No parks found"),
+      Text({ as: "p" }, "Try a different park, state or landmark."))),
+];
+const indicator = Group({ as: "span", id: "indicator" });
+const home = Group({ class: compact ? "page compact" : "page", id: "home" },
+  ...tabs.map(tab => tab.panel),
+  TabBar({ "aria-label": "Main", glass: { artwork: false } }, indicator, ...tabs.map(tab => tab.button)));
+const root = Group({ as: "main", id: "stack", "aria-label": "Parks" }, home);
+
+const choices = Group({ id: "choices" });
+const heading = Text({ as: "h2", id: "sheet-title" });
+const handle = Group({ class: "handle" });
+const backdrop = Group({ class: "backdrop" });
+const panel = ScrollView({ as: "section", class: "panel" },
+  handle, HStack({ class: "sheet-head" }, heading,
+    Button({ id: "done", class: "round", "aria-label": "Done", autofocus: true,
+      action: () => sheet.dismiss() }, icon("check"))), choices);
+const dialog = FullScreenCover({ class: "sheet", "aria-labelledby": heading.id }, backdrop, panel);
+
+mountView(document.body, root, dialog);
+const sheet = attachSheet(dialog, { panel, handle, backdrop });
+const tabView = attachTabView({
+  tabs, indicator,
+  onSelect(index, repeated) {
+    const { panel } = tabs[index];
+    if (repeated) panel.scrollTo({ top: 0, behavior: reduce.matches ? "instant" : "smooth" });
+    if (panel.id === "search") search.focus({ preventScroll: true });
+  },
+});
+
 function step() {
   return slides.children[1].offsetLeft - slides.children[0].offsetLeft;
-}
-function reveal(index) {
-  slides.scrollTo({ left: step() * index, behavior: reduce.matches ? "instant" : "smooth" });
 }
 function updateDots() {
   const index = Math.round(slides.scrollLeft / step());
@@ -111,51 +147,33 @@ function updateDots() {
     else dot.removeAttribute("aria-current");
   });
 }
-slides.addEventListener("scroll", updateDots, { passive: true });
-updateDots();
-if (matchMedia("(pointer:fine)").matches) {
-  let start;
-  function finish(projected) {
-    if (start === undefined) return;
-    const position = Math.round((start - projected) / step());
-    slides.style.removeProperty("scroll-snap-type");
-    start = undefined;
-    reveal(Math.max(0, Math.min(photos.length - 1, position)));
-  }
-  attachDragGesture(slides, {
-    axis: "horizontal",
-    onChanged(drag, event) {
-      if (event.pointerType !== "mouse") return;
-      start ??= slides.scrollLeft;
-      slides.style.scrollSnapType = "none";
-      slides.scrollLeft = start - drag.translation.x;
-    },
-    onEnded(drag) { finish(drag.predictedEndTranslation.x); },
-    onCancelled() { finish(0); },
-  });
-}
+if (photos.length > 1) {
+  attachScrollDrag(slides);
+  slides.addEventListener("scroll", updateDots, { passive: true });
+  updateDots();
+} else dots.hidden = true;
 
 // Preserve row identity across sorting and filtering so their frames can move.
 const rows = new Map();
 function rowFor(tab, park) {
   const key = tab + park.id;
   if (!rows.has(key)) {
-    const row = element("li", "", '<button class="row" data-park="' + park.id + '">' + image(park) +
-      '<span class="row-text"><b>' + park.name + '</b><small>' + park.state +
-      '</small></span>' + icon("next") + '</button>');
-    bindButtons(row);
+    const row = Group({ as: "li" },
+      Button({ class: "row", pressedScale: .975, action: () => go(park) }, image(park),
+        VStack({ as: "span", class: "row-text", alignment: "leading", spacing: 3 },
+          Text({ as: "b" }, park.name), Text({ as: "small" }, park.state)),
+        icon("next")));
     rows.set(key, row);
   }
   return rows.get(key);
 }
 function refreshList(tab) {
-  const section = named(tab);
-  const list = $(".list", section);
-  const query = tab === "search" ? search.value.trim().toLowerCase() : "";
+  const { panel, list } = tabs.find(item => item.panel.id === tab);
+  const filter = tab === "search" ? query.wrappedValue.trim().toLowerCase() : "";
   const parks = sample.filter(p => {
     if (tab === "saved" && !saved.has(p.id)) return false;
-    return !query || [p.name, p.state, ...p.places.map(place => place.name)]
-      .some(s => s.toLowerCase().includes(query));
+    return !filter || [p.name, p.state, ...p.places.map(place => place.name)]
+      .some(s => s.toLowerCase().includes(filter));
   });
   parks.sort((a, b) => {
     if (tab === "explore" && order === "state") return a.state.localeCompare(b.state) || titleOrder(a, b);
@@ -165,28 +183,14 @@ function refreshList(tab) {
   const next = parks.map(p => rowFor(tab, p));
   const update = () => {
     list.replaceChildren(...next);
-    const empty = $(".empty", section);
+    const empty = panel.querySelector(".empty");
     if (empty) empty.hidden = !!next.length;
   };
-  if (section.hidden || home.inert) update();
+  if (panel.hidden || home.inert) update();
   else void animateLayout(list.children, update);
 }
-for (const tab of tabs) refreshList(tab.dataset.tab);
-search.addEventListener("input", () => refreshList("search"));
-bindButtons($("header"));
-bindButtons($("nav"));
-bindButtons($("#featured"));
-
-const tabView = attachTabView({
-  tabs: tabs.map(button => ({ button, panel: named(button.dataset.tab) })),
-  indicator: $("#indicator"),
-  onSelect(index, repeated) {
-    const name = tabs[index].dataset.tab;
-    if (repeated) named(name).scrollTo({ top: 0, behavior: reduce.matches ? "instant" : "smooth" });
-    if (name === "search") search.focus({ preventScroll: true });
-  },
-});
-$("#discover").onclick = () => tabView.select(0);
+for (const tab of tabs) refreshList(tab.panel.id);
+query.onChange(() => refreshList("search"));
 
 // A page remains mounted under the next one, retaining scroll and focus state.
 let awaitingBack = false;
@@ -196,43 +200,33 @@ function back() {
   awaitingBack = true;
   history.back();
 }
-const stack = attachNavigationStack($("#stack"), home, {
+const stack = attachNavigationStack(root, home, {
   onPop(page, reason) {
     if (reason === "gesture") back();
   },
 });
-function buildPage(park, placeIndex) {
-  const place = park.places[placeIndex];
+function show(park, index, source) {
+  const place = park.places[index];
   const name = place?.name ?? park.name;
   const links = place
-    ? '<button class="link" data-return>' + icon("mountains") + 'More in ' + park.name + icon("next") + '</button>'
-    : '<h2>Places to see</h2>' + park.places.map((p, i) =>
-      '<button class="link" data-place="' + i + '">' + image(park, i) + p.name + icon("next") + '</button>').join("");
-  const page = element("article", place ? "page place" : "page detail",
-    '<div class="scroll" data-navigation-scroll><div class="cover">' + image(park, placeIndex) + '</div>' +
-    '<div class="story"><h1>' + name + '</h1>' +
-    (place ? '<span class="state">' + park.name + ' National Park</span>' : state(park)) +
-    '<p>' + (place ?? park).description + '</p>' + links + '</div></div>' +
-    '<div class="toolbar"><button class="round material back" aria-label="Back">' + icon("back") +
-    '</button><strong aria-hidden="true">' + name + '</strong>' + saveButton(park) + '</div>');
-  page.dataset.id = park.id;
-  page.setAttribute("aria-label", name);
-  const scroller = $(".scroll", page);
-  const toolbar = $(".toolbar", page);
-  const title = $("h1", page);
-  scroller.addEventListener("scroll", () => {
-    toolbar.classList.toggle("solid", title.getBoundingClientRect().bottom <= toolbar.getBoundingClientRect().bottom);
-  }, { passive: true });
-  bindButtons(page);
-  return page;
-}
-function show(park, index, source) {
-  const page = buildPage(park, index);
-  void stack.push(page, { focus: $(".back", page), source, sourceRadius: 24 });
+    ? [Button({ class: "link", "data-return": true, action: back }, icon("back"), "Back to " + park.name)]
+    : [Text({ as: "h2" }, "Places to see"), ...park.places.map((p, i) =>
+        Button({ class: "link", "data-place": i, action: () => go(park, i) }, image(park, i), p.name, icon("next")))];
+  const backButton = roundButton("back", "Back", { class: "round back", action: back });
+  const coverHeight = root.clientWidth / (place ? 1.13 : 1.48);
+  const toolbar = scrollEdgeEffect(Toolbar({ class: "toolbar", glass: false },
+    backButton, Text({ as: "strong", "aria-hidden": true }, name), saveButton(park)),
+    { start: coverHeight - 22, end: coverHeight + 4 });
+  const page = Group({ as: "article", class: place ? "page place" : "page detail", "aria-label": name },
+    ScrollView({ class: "scroll", "data-navigation-scroll": true },
+      toolbar,
+      Group({ class: "cover" }, image(park, index)),
+      Group({ class: "story" },
+        Text({ as: "h1" }, name), Text({ class: "state" }, place ? park.name + " National Park" : park.state),
+        Text({ as: "p" }, (place ?? park).description), ...links)));
+  void stack.push(page, { focus: backButton, source, sourceRadius: 24 });
 }
 function go(park, index, source) {
-  // An edge swipe commits visually before the browser delivers popstate.
-  // A new tap in that window should open on the restored history entry.
   if (awaitingBack) {
     pendingOpen = () => go(park, index, source);
     return;
@@ -265,51 +259,35 @@ window.addEventListener("popstate", event => {
   pendingOpen = undefined;
   next?.();
 });
-$("#stack").addEventListener("click", event => {
-  const button = event.target.closest("button");
-  if (!button || button.closest("[inert]")) return;
-  if (button.hasAttribute("data-save")) toggleSaved(button.dataset.save);
-  else if (button.dataset.park) {
-    go(byID.get(button.dataset.park), undefined, button.closest(".feature") ?? undefined);
-  } else if (button.hasAttribute("data-place")) {
-    go(byID.get(stack.current.dataset.id), Number(button.dataset.place));
-  } else if (button.matches(".back, [data-return]")) back();
-});
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !dialog.open && stack.depth > 1 && !e.repeat) back();
 });
 
 // Settings and sorting share one draggable presentation.
-const dialog = $(".sheet"), choices = $("#choices");
-attachRoundedClip($(".panel"), { cornerRadii: { topLeading: 32, topTrailing: 32 } });
-const sheet = attachSheet(dialog, {
-  panel: $(".panel"), handle: $(".handle"), backdrop: $(".backdrop"),
-});
-function present(title, content) {
-  $("#sheet-title").textContent = title;
+let presentation = 0;
+function present(title, ...content) {
+  presentation++;
+  heading.textContent = title;
   choices.replaceChildren(...content);
-  $(".panel").scrollTop = 0;
-  bindButtons(choices);
+  panel.scrollTop = 0;
   void sheet.present();
 }
-function choice(title, onSelect) {
-  const button = element("button", "choice", title);
-  button.onclick = onSelect;
-  return button;
-}
-function toggle(label, value, update) {
-  const button = choice(label + '<span class="switch"></span>', () => {
-    value = !value;
-    button.setAttribute("aria-checked", value);
-    update(value);
-  });
-  button.setAttribute("role", "switch");
-  button.setAttribute("aria-checked", value);
+function toggle(label, enabled, update) {
+  const check = icon("check");
+  check.toggleAttribute("hidden", !enabled);
+  const button = Button({
+    class: "choice", role: "switch", "aria-checked": enabled,
+    action() {
+      enabled = !enabled;
+      button.setAttribute("aria-checked", enabled);
+      check.toggleAttribute("hidden", !enabled);
+      update(enabled);
+    },
+  }, label, check);
   return button;
 }
 function settings() {
-  const options = element("div", "group", "");
-  options.append(
+  const options = List({ class: "group" },
     toggle("Liquid Glass", glass, enabled => {
       glass = enabled;
       remember("theme", enabled ? "liquidGlass" : "classic");
@@ -318,53 +296,47 @@ function settings() {
     toggle("Compact rows", compact, enabled => {
       compact = enabled;
       remember("compact", enabled);
-      void animateLayout(all("#explore li"), () => home.classList.toggle("compact", compact));
-    }),
-  );
-  const info = element("div", "group", "");
-  info.append(choice("Photo credits" + icon("next"), () => credits("PHOTOS.md", "Photo credits")),
-    choice("Park sources" + icon("next"), () => credits("SOURCES.md", "Park sources")));
-  present("Settings", [options, info]);
+      void animateLayout(document.querySelectorAll("#explore li"), () => home.classList.toggle("compact", compact));
+    }));
+  const info = List({ class: "group" },
+    ...[["PHOTOS.md", "Photo credits"], ["SOURCES.md", "Park sources"]].map(([file, title]) =>
+      Button({ class: "choice", action: () => credits(file, title) }, title, icon("next"))));
+  present("Settings", options, info);
 }
 async function credits(file, title) {
-  const text = await fetch("/" + file).then(r => r.text());
-  if (!sheet.isPresented) return;
-  const page = element("div", "credits", "");
-  const back = choice(icon("back") + " Settings", settings);
-  page.append(back);
-  for (const line of text.split("\n")) {
+  const current = presentation;
+  const text = await fetch("./" + file).then(r => r.ok ? r.text() : null).catch(() => null);
+  if (!sheet.isPresented || current !== presentation) return;
+  const back = Button({ class: "choice", action: settings }, icon("back"), "Settings");
+  const page = Group({ class: "credits" }, back);
+  for (const line of (text ?? "Couldn’t load the credits. Go back to Settings and try again.").split("\n")) {
     if (line.startsWith("# ") || !line.trim() || line.startsWith("| ---") || line.startsWith("| Park |")) continue;
-    const part = document.createElement(line.startsWith("## ") ? "h3" : "p");
+    const part = Text({ as: line.startsWith("## ") ? "h3" : "p" });
     const content = line.replace(/^## /, "").replace(/^\| | \|$/g, "").replace(" | ", " • ");
     let start = 0;
     for (const match of content.matchAll(/\[([^\]]+)\]\((https:\/\/[^)]+|PHOTOS\.md)\)/g)) {
-      const a = document.createElement("a");
-      a.textContent = match[1];
-      a.href = match[2];
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      part.append(content.slice(start, match.index), a);
+      part.append(content.slice(start, match.index),
+        Text({ as: "a", href: match[2], target: "_blank", rel: "noopener noreferrer" }, match[1]));
       start = match.index + match[0].length;
     }
     part.append(content.slice(start));
     page.append(part);
   }
-  present(title, [page]);
+  present(title, page);
   back.focus({ preventScroll: true });
 }
-$("#settings").onclick = settings;
-$("#done").onclick = () => sheet.dismiss();
-$(".sort").onclick = () => {
-  const group = element("div", "group", "");
+function sortParks() {
+  const group = List({ class: "group" });
   for (const [key, title] of [["name", "Park Name"], ["state", "State"], ["saved", "Saved First"]]) {
-    const button = choice(title + (order === key ? icon("check") : ""), () => {
-      order = key;
-      remember("order", key);
-      void sheet.dismiss();
-      refreshList("explore");
-    });
-    button.setAttribute("aria-pressed", order === key);
-    group.append(button);
+    group.append(Button({
+      class: "choice", "aria-pressed": order === key,
+      action() {
+        order = key;
+        remember("order", key);
+        void sheet.dismiss();
+        refreshList("explore");
+      },
+    }, title, order === key && icon("check")));
   }
-  present("Sort by", [group]);
-};
+  present("Sort by", group);
+}

@@ -1,0 +1,86 @@
+#player {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: white;
+  --inset: clamp(12px, 3vmin, 36px);
+}
+#player .stills,
+#player .stills img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#player .stills {
+  isolation: isolate;
+}
+/* Keep the last photo behind the incoming one until the fade finishes. */
+#player .stills img {
+  opacity: 0;
+  transition: opacity 0s 0.65s;
+}
+#player .stills img.current {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.65s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #player .stills img {
+    animation: previewZoom 8s linear infinite alternate;
+    animation-play-state: paused;
+  }
+  #player .stills:not(.paused) img.current {
+    animation-play-state: running;
+  }
+}
+@keyframes previewZoom {
+  to { transform: scale(1.055) }
+}
+
+#player :is(.previewHeading, .timeline) {
+  --glass-tint: rgb(12 13 16 / 64%);
+  --glass-ink: white;
+  position: absolute;
+  padding: 6px 22px 6px 6px;
+  gap: 10px;
+  left: max(var(--inset), env(safe-area-inset-left));
+  right: max(var(--inset), env(safe-area-inset-right));
+  font-weight: 600;
+}
+#player .previewHeading {
+  top: max(var(--inset), env(safe-area-inset-top));
+  max-width: max-content;
+}
+#previewTitle {
+  font-size: 16px;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#previewKind {
+  opacity: 0.9;
+  font-size: 13px;
+  font-weight: 500;
+}
+#player .timeline {
+  bottom: max(var(--inset), env(safe-area-inset-bottom));
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  max-width: 800px;
+  margin-inline: auto;
+}
+#player .timeline input {
+  --track: #ffffff60;
+  --fill: white;
+  height: 44px;
+}
+#player .timeline [data-icon='play'] {
+  fill: currentColor;
+  stroke: none;
+}
+#player button:focus-visible {
+  outline-offset: -2px;
+}

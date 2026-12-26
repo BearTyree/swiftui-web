@@ -144,6 +144,9 @@ test("Coda uses SwiftUI Web views and continuous shapes through queue edits", as
   }
   await page.locator("#rail button").first().waitFor();
   await views();
+  for (const selector of ["#feature", "#rail .art", "#thumb", "#picks .song .art"]) {
+    await checkCorners(page, selector + ' > [data-view="ArtworkEdge"]');
+  }
   for (const selector of ["#feature", "#rail .art", "#thumb", "#picks .song .art",
     "#sidebar [aria-current]", "#dock > [data-view=GlassSurface]", "#featuredPlay > [data-view=GlassSurface]"]) {
     await checkCorners(page,selector);
