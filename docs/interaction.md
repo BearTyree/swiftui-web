@@ -157,6 +157,25 @@ function makePlayer(dialog: HTMLDialogElement, trigger: HTMLButtonElement,
 
 For a standalone entrance, import `appear` and call `notice.hidden = false` followed by `void appear(notice)` before paint. The view fades in and rises 12 CSS pixels from its existing offset. Pass `{ distance: 0 }` to fade in place. Replaying interrupts the previous entrance.
 
+## Lift focused artwork
+
+Use `focusLift` on a button's artwork wrapper. Keep the caption alongside the wrapper so focus leaves the text and button bounds in place. A single positioned child clips the highlight to its continuous corners while the wrapper casts a shadow.
+
+```ts
+import { Button, Group, Image, Text, focusLift, mountView } from "swiftui-web-engines";
+
+const face = Group({ cornerRadius: 16, style: "position:absolute;inset:0;overflow:hidden" },
+  Image({ src: "/cover.jpg", alt: "", style: "width:100%;height:100%;object-fit:cover" }));
+const cover = focusLift(Group({ style: "position:relative;width:240px;aspect-ratio:16/9" }, face),
+  { glassEdge: true });
+const card = Button({ cornerRadius: 0, style: "flex-direction:column;gap:12px" }, cover, Text("Preview"));
+const screen = mountView(document.body, card);
+```
+
+Keyboard focus raises the artwork. For persistent selection, set `aria-current` on each button to `"true"` or `"false"`. Without a current or selected state, hovering raises the artwork. The tilt and highlight share a spring that follows the pointer and settles back to center on exit. Reduce Motion keeps the lighting and shadow. Use `--ui-lift-scale` and `--ui-lift-offset` to fit the spacing in your layout.
+
+The optional `glassEdge` adds a reflection along the continuous contour and a soft exterior shadow. It leaves the center clear. Omit the option for the plain lift. Set `--ui-lift-intensity` from 0 to 1 on the artwork wrapper to soften the reflection, shadow and tilt together. The default is 1. The scale and spring timing stay independent.
+
 ## Page through artwork
 
 Use `attachPaging` for input and `attachPagerMotion` for the track’s spring. Clip the viewport with `overflow: hidden` and give it `touch-action: pan-y pinch-zoom` and `user-select: none`. For this looping example, put three equal pages in a viewport-wide track styled `display: flex`, `position: relative` and `left: -100%`. Give each page `flex: 0 0 100%`. The middle page is the selection.
@@ -305,3 +324,22 @@ function bindCompactTitle(scroller: HTMLElement, title: HTMLElement) {
 ```
 
 The callback gets clamped progress, raw vertical offset, signed overscroll and velocity in CSS pixels per second. Overscroll depends on browser behavior. Call `refresh()` after content changes and `dispose()` on teardown. For parallax or stretching, check the user's reduced motion preference in the callback.
+
+## Page a vertical ScrollView
+
+Use `attachScrollPager` on the vertical scroll element when sections have different heights. Pass the measured scroll offsets in ascending order, starting with zero. Leave enough space after the last section to reach the final offset.
+
+```js
+const pager = attachScrollPager(viewport, {
+  offsets: [0, ...sections.map(section => section.offsetTop - pinnedHeight)],
+  onChange: index => selectPage(index),
+  onUpdate: (position, y) => paintProgress(position, y),
+});
+next.onclick = () => pager.goTo(pager.page + 1);
+```
+
+Wheel, trackpad, touch and assistive scrolling keep their native distance and momentum. After scrolling stops, the view settles to the closest measured offset. A new gesture interrupts the spring at its current position. A small nudge can return to the same page.
+
+During scrolling, `onChange` reports the nearest page when it changes. For explicit `goTo` calls, it reports the destination immediately. Use `onUpdate` for fractional progress. The `isAnimating` flag covers active scrolling, the pause before snapping and the spring.
+
+Horizontal gestures pass through to nested rows. If floating controls sit outside the scroller, pass their common parent as `wheelArea`. Use `data-paging-ignore` on independently scrolling panels. Reduced Motion skips programmed travel. Avoid CSS scroll snapping on the same axis. On layout changes, call `pager.dispose()` and bind again with the new offsets and the matching `initialPage`.

@@ -2,6 +2,7 @@ import type { DragGestureValue } from "./gesture.js";
 import { attachDragGesture } from "./pointer.js";
 
 export { attachPagerMotion, type PagerMotion, type PagerMotionOptions } from "./pager-motion.js";
+export { attachScrollPager, type ScrollPager, type ScrollPagerOptions } from "./scroll-pager.js";
 
 export interface PagingOptions {
   /** Signed progress in viewport widths, clamped to [-1, 1]. Leftward drag means next (+1). */

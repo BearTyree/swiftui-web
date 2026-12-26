@@ -68,6 +68,40 @@ test("regular and clear glass follow moving artwork and reuse the renderer's pix
   assert.equal(await page.evaluate(() => { window.binding.dispose(); return window.readbacks; }),0);
 });
 
+test("shared bars sample each label on a split scene and keep selected colors", async t => {
+  const page = await fixture(t);
+  await page.evaluate(async () => {
+    const {TabBar,Toolbar,Button,mountView} = ui;
+    const photo = await window.photo();
+    const video = document.createElement("video");
+    video.style.display = "none";
+    const css = document.createElement("style");
+    css.textContent = 'button[aria-pressed=true]{color:rgb(25,32,40);background:white}';
+    document.head.append(css);
+    const bars = [TabBar,Toolbar].map((bar,i) => bar({
+      glass:{material:"clear",artwork:"img,video"},
+      style:"position:absolute;left:20px;top:"+(40+100*i)+"px;width:320px;height:52px"
+    },...["Left","Middle","Right"].map((title,index) =>
+      Button({style:"position:static;flex:1;width:auto","aria-pressed":index===1?"true":"false"},title))));
+    window.binding = mountView(document.body,photo,video,...bars);
+    window.buttons = [...document.querySelectorAll("button")];
+  });
+  const check = colors => page.waitForFunction(colors => window.buttons.every((button,i) =>
+    getComputedStyle(button).color === colors[i%3]),colors);
+  const selected = "rgb(25, 32, 40)";
+  await check([white,selected,black]);
+  await page.emulateMedia({contrast:"more"});
+  await check([white,selected,white]);
+  await page.emulateMedia({contrast:"no-preference"});
+  await check([white,selected,black]);
+  await page.evaluate(() => document.body.style.setProperty("--glass-ink","#111111"));
+  await check(["rgb(17, 17, 17)",selected,"rgb(17, 17, 17)"]);
+  assert.equal(await page.evaluate(() => {
+    window.binding.dispose();
+    return window.buttons.some(b => b.hasAttribute("data-ui-bar-ink"));
+  }),false);
+});
+
 test("CSS foreground, inherited --glass-ink, and inline colors retain precedence", async t => {
   const page = await fixture(t);
   await page.evaluate(async () => {

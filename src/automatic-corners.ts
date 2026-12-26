@@ -13,7 +13,7 @@ export function readCornerRadii(style:CSSStyleDeclaration) {
   return [style.borderTopLeftRadius,style.borderTopRightRadius,
     style.borderBottomRightRadius,style.borderBottomLeftRadius] as const;
 }
-type RadiusListener = (radii: ReturnType<typeof readCornerRadii>) => void;
+type RadiusListener = (radii: ReturnType<typeof readCornerRadii>, width:number, height:number) => void;
 interface Entry {
   element: HTMLElement;
   options: AutomaticCornerOptions | undefined;
@@ -141,7 +141,7 @@ function manager(root:Scope) {
     batch.forEach((entry,i) => {
       const {shape,radius} = measurements[i]!;
       if (entry.options) paint(entry,shape);
-      if (radius !== undefined) entry.radiusListener?.(radius);
+      if (radius !== undefined) entry.radiusListener?.(radius, entry.width, entry.height);
     });
   }
   function flush() {
@@ -216,7 +216,7 @@ function manager(root:Scope) {
         if (target.dataset.view === "GlassSurface") continue;
         // Ignore transform feedback and our own clip updates. Custom
         // properties may set a radius on a previously square descendant.
-        const relevant = /(?:^|;)\s*(?:border[^:;]*radius|box-shadow|outline[^:;]*|--(?!ui-auto-clip|ui-glass-ink)[^:;]+)\s*:[^;]*/g;
+        const relevant = /(?:^|;)\s*(?:border[^:;]*radius|box-shadow|outline[^:;]*|--(?!ui-auto-clip|ui-glass-ink|ui-lift-[xy]\s*:)[^:;]+)\s*:[^;]*/g;
         const before = oldValue?.match(relevant)?.join();
         const after = target.getAttribute("style")?.match(relevant)?.join();
         if (before === after && (!entry?.key || target.style.getPropertyValue(property))) continue;

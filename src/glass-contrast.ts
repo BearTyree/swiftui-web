@@ -90,15 +90,25 @@ export function createGlassContrast(host:HTMLElement, paint:HTMLElement) {
     current = ink;
     host.style.setProperty(property, ink ?? previous, ink ? "" : priority);
   }
-  function choose(level:number) {
+  function choose(level:number, previous:string | null):GlassInk {
     // Both colors meet 4.5:1 in this narrow interval. Keep the current
     // foreground there to avoid flicker while scrolling.
-    const crossover = current === "black" ? .175 : current === "white" ? .183 : .179;
-    apply(level > crossover ? "black" : "white");
+    const crossover = previous === "black" ? .175 : previous === "white" ? .183 : .179;
+    return level > crossover ? "black" : "white";
+  }
+  // A bright area at one end of a bar should not turn icons black at
+  // the other end. Use the existing lens pixels and batch all bounds
+  // reads before setting attributes outside the artwork observer's filter.
+  const itemInk = "data-ui-bar-ink";
+  const items = new Map<Element,GlassInk | null>();
+  function clearItems() {
+    for (const item of items.keys()) item.removeAttribute(itemInk);
+    items.clear();
   }
   function fallback() {
     const color = forced.matches ? undefined : background(host,paint);
-    if (color) choose(luminance(color.r,color.g,color.b));
+    clearItems();
+    if (color) apply(choose(luminance(color.r,color.g,color.b),current));
     else apply(null);
   }
   // A stylesheet can explicitly set the same white as our default. Check
@@ -107,6 +117,7 @@ export function createGlassContrast(host:HTMLElement, paint:HTMLElement) {
   let checkedClass:string | undefined, automatic = false;
   return {
     lens() {
+      clearItems();
       const style = view.getComputedStyle(host);
       if (!host.style.color && !style.getPropertyValue("--glass-ink")) {
         if (checkedClass !== host.className) {
@@ -128,18 +139,46 @@ export function createGlassContrast(host:HTMLElement, paint:HTMLElement) {
       const contrast = factor(style,"--glass-contrast",1);
       const scale = contrast * gain;
       const bias = (1-contrast) * 127.5 * gain;
-      let total = 0, count = 0;
-      for (let y = 1; y < 4; y++) for (let x = 1; x < 8; x++) {
-        const p = 4 * (Math.floor(height * y / 4) * width + Math.floor(width * x / 8));
-        const weight = data[p+3]! / 255;
-        if (!weight) continue;
-        total += luminance(data[p]! * scale + bias,data[p+1]! * scale + bias,data[p+2]! * scale + bias) * weight;
-        count += weight;
+      function sample(left:number,top:number,w:number,h:number) {
+        let total = 0, count = 0;
+        for (let y = 1; y < 4; y++) for (let x = 1; x < 8; x++) {
+          const i = Math.floor(left + w*x/8), j = Math.floor(top + h*y/4);
+          if (i < 0 || j < 0 || i >= width || j >= height) continue;
+          const p = 4 * (j * width + i);
+          const weight = data[p+3]! / 255;
+          if (!weight) continue;
+          total += luminance(data[p]! * scale + bias,data[p+1]! * scale + bias,data[p+2]! * scale + bias) * weight;
+          count += weight;
+        }
+        return count ? total/count : undefined;
       }
-      if (count) choose(total/count);
-      else fallback();
+      const level = sample(0,0,width,height);
+      if (level === undefined) return fallback();
+      if (host.hasAttribute("data-ui-bar") && !host.style.color && !style.getPropertyValue("--glass-ink")) {
+        const buttons = host.querySelectorAll(":scope > button:not([data-glass])");
+        const box = host.getBoundingClientRect();
+        const sx = width/box.width, sy = height/box.height;
+        // Reuse the per-bar map. Leave stale entries marked until all
+        // layout reads for this frame are complete.
+        for (const item of items.keys()) items.set(item,null);
+        if (buttons.length > 1) for (const button of buttons) {
+          const r = button.getBoundingClientRect();
+          if (!r.width || !r.height) continue;
+          const local = sample((r.left-box.left)*sx,(r.top-box.top)*sy,r.width*sx,r.height*sy);
+          if (local !== undefined) items.set(button,choose(local,button.getAttribute(itemInk)));
+        }
+        for (const [item,ink] of items) {
+          if (ink === null) {
+            item.removeAttribute(itemInk);
+            items.delete(item);
+          } else if (item.getAttribute(itemInk) !== ink) item.setAttribute(itemInk,ink);
+        }
+      } else {
+        clearItems();
+      }
+      apply(choose(level,current));
     },
     fallback,
-    dispose() { apply(null); },
+    dispose() { clearItems(); apply(null); },
   };
 }

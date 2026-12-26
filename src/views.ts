@@ -10,6 +10,7 @@ import type { Binding } from "./state.js";
 import { Spring } from "./spring.js";
 import { springKeyframes } from "./keyframes.js";
 import { attachButtonStyle } from "./button.js";
+import { bindFocusLift, bindGlassEdge, focusLiftCSS } from "./focus-lift.js";
 import { sliderCSS } from "./slider-track.js";
 import { stackCSS, stackStyle, type StackOptions } from "./stacks.js";
 import { attachGlassSurface, type GlassSurfaceOptions } from "./backdrop.js";
@@ -290,12 +291,12 @@ const splitTiming = "linear(" + splitSpring.frames.map(({value,offset}) =>
 /** Include once in the document or shadow root. Zero-specificity defaults
  * allow responsive styles to adjust layouts without inline overrides. */
 export const viewCSS = stackCSS + tabAccessoryCSS + barCSS + `
-:where([data-view="NavigationSplitView"],[data-view="FullScreenCover"],[data-ui-tab-layout]) {
+:where([data-view="NavigationSplitView"],[data-view="FullScreenCover"],[data-ui-tab-layout],[data-ui-focus-lift]) {
   --ui-ease:cubic-bezier(.2,.8,.24,1);
   --ui-duration:${splitSpring.duration}s;
 }
 @supports (transition-timing-function:linear(0,1)) {
-  :where([data-view="NavigationSplitView"],[data-view="FullScreenCover"],[data-ui-tab-layout]) { --ui-ease:${splitTiming} }
+  :where([data-view="NavigationSplitView"],[data-view="FullScreenCover"],[data-ui-tab-layout],[data-ui-focus-lift]) { --ui-ease:${splitTiming} }
 }
 :where([data-view="NavigationSplitView"]) {
   display:grid; height:100%; min-width:0; overflow:hidden;
@@ -361,6 +362,7 @@ export const viewCSS = stackCSS + tabAccessoryCSS + barCSS + `
   outline:3px solid var(--ui-focus,#4694fa); outline-offset:1px;
 }
 ${typographyCSS}
+${focusLiftCSS}
 ${sliderCSS}
 :where([data-view="FullScreenCover"],[data-view="Inspector"]) {
   box-sizing:border-box;
@@ -439,6 +441,14 @@ export function glassEffect<T extends HTMLElement>(
 
 export function clipShape<T extends HTMLElement>(node:T, shape:ContinuousShapeOptions):T {
   return modifier(node, host => attachContinuousShape(host,shape));
+}
+
+/** Lift a button's artwork independently of its caption. Use an unclipped
+ * wrapper around a single positioned, continuously rounded face. */
+export function focusLift<T extends HTMLElement>(surface:T, {glassEdge = false}:{glassEdge?:boolean} = {}):T {
+  surface.dataset.uiFocusLift = "";
+  if (glassEdge) modifier(surface, bindGlassEdge);
+  return modifier(surface, bindFocusLift);
 }
 
 // A nested mount can be seen by both its own observer and its parent.

@@ -25,6 +25,94 @@ async function fixture(t) {
   return page;
 }
 
+test("a focused image lifts without clipping its shadow or moving its button", async t => {
+  const page = await fixture(t);
+  page.setDefaultTimeout(5000);
+  await page.evaluate(async () => {
+    const { Button, Group, focusLift, mountView } = await import("/dist/index.js");
+    const face = Group({id:"face", cornerRadius:16, style:"position:absolute;inset:0"});
+    const surface = focusLift(Group({id:"art",style:"position:relative;width:240px;height:135px"},face));
+    window.screenMount = mountView(document.body,Button({cornerRadius:0},surface));
+    await settle();
+  });
+  // WebKit skips buttons in its default tab sequence. Model the arrow-key
+  // focus transfer that a remote-controlled collection performs.
+  await page.keyboard.press("ArrowDown");
+  await page.locator("button").focus();
+  await page.waitForFunction(() => {
+    const art = document.querySelector("#art");
+    return art.getBoundingClientRect().width > 250 && getComputedStyle(art).filter.includes("drop-shadow");
+  });
+  assert.deepEqual(await page.evaluate(() => {
+    const button = document.querySelector("button");
+    return [button.offsetWidth,clip(button),getComputedStyle(button).outlineStyle,
+      clip(document.querySelector("#face")).startsWith("path(")];
+  }),[240,"none","none",true]);
+  await page.evaluate(() => {
+    const art = document.querySelector("#art");
+    const face = document.querySelector("#face");
+    window.highlightX = () => new DOMMatrix(getComputedStyle(face,"::after").transform).m41;
+    // Sample on both sides of the reset within the same event, independent of frame rate.
+    art.addEventListener("pointerleave", () => window.beforeLeave = highlightX(), {capture:true,once:true});
+    art.addEventListener("pointerleave", () => window.afterLeave = highlightX(), {once:true});
+  });
+  await page.mouse.move(205,45);
+  await page.waitForFunction(() => highlightX() > 30 && document.getAnimations().length === 0);
+  // A fast reversal must follow the pointer over successive frames. The
+  // first frame may hold its position, even on a slow browser.
+  const follow = await page.evaluate(async () => {
+    const art = document.querySelector("#art");
+    const target = (clientX) => art.dispatchEvent(new PointerEvent("pointermove", {
+      clientX, clientY:45, pointerType:"mouse", isPrimary:true,
+    }));
+    const start = highlightX();
+    target(25);
+    await new Promise(requestAnimationFrame);
+    const first = highlightX();
+    target(205);
+    return {start,first};
+  });
+  assert(follow.first > 0 && follow.first <= follow.start + 10, JSON.stringify(follow));
+  await page.waitForFunction(() => highlightX() > 50);
+  await page.mouse.move(310,45);
+  const [before, after] = await page.evaluate(() => [window.beforeLeave,window.afterLeave]);
+  assert(before > 30 && Math.abs(before - after) < 1, `highlight jumped from ${before} to ${after}`);
+  await page.waitForFunction(() => Math.abs(highlightX()) < .1);
+  await page.mouse.move(205,45);
+  await page.waitForFunction(() => +document.querySelector("#art").style.getPropertyValue("--ui-lift-x") > .3);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(() => {
+    const art = document.querySelector("#art");
+    return !art.style.getPropertyValue("--ui-lift-x") && getComputedStyle(art).transform === "none"
+      && getComputedStyle(art).filter.includes("drop-shadow");
+  });
+  await page.evaluate(() => window.screenMount.dispose());
+});
+
+test("the optional glass edge follows the face without tinting its interior", async t => {
+  const page = await fixture(t);
+  const result = await page.evaluate(async () => {
+    const { Button, Group, focusLift, mountView } = await import("/dist/index.js");
+    const face = Group({style:"position:absolute;inset:0;border-radius:16px"});
+    const surface = focusLift(Group({style:"position:relative;width:240px;height:135px"},face),
+      {glassEdge:true});
+    const screen = mountView(document.body, Button({cornerRadius:0},surface));
+    await settle();
+    const edge = face.querySelector("[data-ui-artwork-edge]");
+    const rim = () => getComputedStyle(edge,"::after").clipPath;
+    const first = rim();
+    const clear = getComputedStyle(edge).backgroundColor === "rgba(0, 0, 0, 0)" &&
+      getComputedStyle(edge).pointerEvents === "none";
+    surface.style.width = "320px";
+    face.style.borderRadius = "22px";
+    await settle();
+    const resized = clip(edge) === clip(face) && rim() !== first;
+    screen.dispose();
+    return [first.startsWith("path(evenodd"),clear,resized,!face.contains(edge)];
+  });
+  assert.deepEqual(result,[true,true,true,true]);
+});
+
 test("mounted views round by default and distinguish capsules, circles and circular corners", async t => {
   const page = await fixture(t);
   const result = await page.evaluate(async () => {

@@ -268,7 +268,11 @@ export const glassSurfaceCSS = containerCSS + `
   background:transparent; box-shadow:0 3px 12px #0002;
 }
 :where(button[data-glass]) { --ui-button-radius:99999px }
-:where([data-glass="clear"]) { --glass-tint:#ffffff19 }
+:where([data-glass="clear"]) {
+  --glass-tint:#ffffff19;
+  --glass-rim-top:#ffffff94; --glass-rim-shoulder:#ffffff40;
+  --glass-rim-side:#09091170; --glass-rim-bottom:#ffffff8c;
+}
 :where([data-view="GlassSurface"]) {
   display:var(--glass-display,block); position:absolute; inset:0; pointer-events:none; z-index:-1;
   box-sizing:border-box; padding:0; border:0;
@@ -282,6 +286,12 @@ export const glassSurfaceCSS = containerCSS + `
 :where([data-view="GlassSurface"])::before {
   background:var(--ui-glass-light,none),linear-gradient(to bottom,#ffffff12,transparent 11%,transparent 89%,#ffffff12);
 }
+/* Use the existing underlay for soft edge shading. The only visible
+   boundary is the continuous rim above it. Joined controls share one edge. */
+:where([data-glass="clear"]:not([data-ui-joined]) > [data-view="GlassSurface"])::before {
+  border-radius:var(--ui-glass-shoulders,0);
+  box-shadow:inset 0 0 5px #0404096b;
+}
 :where([data-view="GlassSurface"])::after {
   clip-path:var(--ui-glass-rim,inset(50%));
   mask-image:var(--ui-edge-light,none);
@@ -289,6 +299,15 @@ export const glassSurfaceCSS = containerCSS + `
     var(--glass-rim-shoulder,#ffffff16) 12%,var(--glass-rim-side,#ffffff0e) 43%,
     var(--glass-rim-side,#ffffff0e) 57%,var(--glass-rim-shoulder,#ffffff16) 88%,
     var(--glass-rim-bottom,#ffffff2e));
+}
+/* Live clear controls already contain the reflected media. Keep the
+   interactive light and fall back to the CSS rim if sampling stops. */
+:where([data-view="GlassSurface"]:has(> canvas[data-ui-reflections]:not([hidden])))::before {
+  background:var(--ui-glass-light,none);
+  box-shadow:inset 0 0 1px #0004;
+}
+:where([data-view="GlassSurface"]:has(> canvas[data-ui-reflections]:not([hidden])))::after {
+  background:var(--ui-glass-glint,none);
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
   [data-glass] { box-shadow:none }

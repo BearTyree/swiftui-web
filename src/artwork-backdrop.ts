@@ -2,6 +2,8 @@ import { unionOffsets, unionContour } from "./group-optics.js";
 import { attachGlassContour } from "./glass-contour.js";
 import type { RoundedCornerStyle } from "./geometry.js";
 import { glassField } from "./optics.js";
+import { glassScatter } from "./scatter.js";
+import { finishClearGlass } from "./material.js";
 import { createGlassRenderer, fittedObject, type GlassEffectBinding, type GlassEffectOptions } from "./glass.js";
 import { createGlassContrast } from "./glass-contrast.js";
 import { paintGradient } from "./glass-gradient.js";
@@ -209,8 +211,8 @@ function sprite(context: CanvasRenderingContext2D, image: HTMLImageElement, styl
 // Build a small texture even on browsers without CanvasRenderingContext2D.filter.
 // The readback stays isolated from the scene in case this source is tainted.
 function tile(canvas: HTMLCanvasElement, width: number, height: number,
-  draw: (context: CanvasRenderingContext2D) => boolean) {
-  const scale = Math.min(1/3.5,4094/Math.max(width,height),Math.sqrt(512_000/(width*height)));
+  draw: (context: CanvasRenderingContext2D) => boolean, clear = false) {
+  const scale = Math.min(clear ? 1/2 : 1/3.5,4094/Math.max(width,height),Math.sqrt(512_000/(width*height)));
   const tw = Math.max(1,Math.ceil(width*scale)), th = Math.max(1,Math.ceil(height*scale));
   // A one-texel gutter softens the seam where artwork meets the page.
   if (canvas.width !== tw+2) canvas.width = tw+2;
@@ -227,6 +229,12 @@ function tile(canvas: HTMLCanvasElement, width: number, height: number,
     context.imageSmoothingQuality = "high";
     if (!draw(context)) return;
   } finally { context.restore(); }
+  // Half-resolution interpolation is enough diffusion for clear media.
+  // Verify a clean origin before this tile reaches the shared scene.
+  if (clear) {
+    context.getImageData(0,0,1,1);
+    return canvas;
+  }
   // Blur the cached tile before bending it. Blurring after displacement
   // would erase the reflected detail on the two narrow shoulders.
   const pixels = context.getImageData(0,0,canvas.width,canvas.height);
@@ -253,10 +261,10 @@ function tile(canvas: HTMLCanvasElement, width: number, height: number,
 
 // Read only the part of a live frame that lies under the lens, plus room
 // for the blur kernel. In particular, never copy a whole 4K video per tick.
-function liveTile(buffer: HTMLCanvasElement, node: HTMLCanvasElement | HTMLVideoElement, style: CSSStyleDeclaration,
-  rect: DOMRect, box: DOMRect) {
-  const iw = "videoWidth" in node ? node.videoWidth : node.width;
-  const ih = "videoHeight" in node ? node.videoHeight : node.height;
+function liveTile(buffer: HTMLCanvasElement, node: HTMLCanvasElement | HTMLVideoElement | HTMLImageElement,
+  style: CSSStyleDeclaration, rect: DOMRect, box: DOMRect, clear: boolean) {
+  const iw = "videoWidth" in node ? node.videoWidth : "naturalWidth" in node ? node.naturalWidth : node.width;
+  const ih = "videoHeight" in node ? node.videoHeight : "naturalHeight" in node ? node.naturalHeight : node.height;
   if (!iw || !ih) return;
   const {x,y,w,h} = fittedObject(style,rect,iw,ih);
   if (x >= box.right || x+w <= box.left || y >= box.bottom || y+h <= box.top) return;
@@ -267,14 +275,15 @@ function liveTile(buffer: HTMLCanvasElement, node: HTMLCanvasElement | HTMLVideo
   const texture = tile(buffer,width,height,ctx => {
     ctx.drawImage(node,(left-x)*iw/w,(top-y)*ih/h,width*iw/w,height*ih/h,0,0,width,height);
     return true;
-  });
+  },clear);
   if (texture) return {texture,left,top,width,height};
 }
 
 // Pack source addresses instead of evaluating the lens for each scroll frame.
-function remap(host:HTMLElement, width: number, height: number, radius: number, cornerStyle?: RoundedCornerStyle) {
+function remap(host:HTMLElement, width: number, height: number, radius: number, cornerStyle: RoundedCornerStyle | undefined, control: boolean) {
   const custom = unionOffsets(host,width,height);
-  const offsets = custom ?? glassField(width, height, radius, 1, cornerStyle ? {cornerStyle} : {}).offsets;
+  const field = custom ? undefined : glassField(width, height, radius, 1, cornerStyle ? {cornerStyle} : {},control);
+  const offsets = custom ?? field!.offsets;
   const indices = new Uint32Array(width * height);
   for (let i = 0; i < indices.length; i++) {
     const dx = Math.round(offsets[2*i]!), dy = Math.round(offsets[2*i+1]!);
@@ -284,7 +293,21 @@ function remap(host:HTMLElement, width: number, height: number, radius: number, 
       indices[i] = x + y * width;
     } else indices[i] = i + dx + width * dy;
   }
-  return indices;
+  const reflections = field?.reflections;
+  // Live frames use one texel per CSS pixel even on Retina displays.
+  // Smooth the glint along the top and bottom lips as they turn into the
+  // shoulders, without widening the one-point highlight vertically.
+  if (reflections) {
+    for (let y=0; y<height; y++) {
+      let previous = reflections[y*width]!;
+      for (let i=y*width+1; i<(y+1)*width-1; i++) {
+        const center = reflections[i]!;
+        reflections[i] = .25 * (previous + 2*center + reflections[i+1]!);
+        previous = center;
+      }
+    }
+  }
+  return { indices, reflections };
 }
 
 /** Add an optically displaced, readable artwork layer to a positioned,
@@ -374,7 +397,8 @@ export function attachArtworkBackdrop(host: HTMLElement, {
     videos.clear();
   };
   let mappedContour:object | undefined;
-  let addresses: Uint32Array, frame: number | undefined, pixels: ImageData, mapRadius: number;
+  let map: ReturnType<typeof remap>, frame: number | undefined, pixels: ImageData, mapRadius: number;
+  let scatter: ReturnType<typeof glassScatter> | undefined;
   let localWidth = host.offsetWidth;
   const registry = collections.get(content) ?? discover(content);
   const outside = !content.contains(host);
@@ -399,11 +423,16 @@ export function attachArtworkBackdrop(host: HTMLElement, {
     if (paintStyle.visibility !== "visible" || paintStyle.display === "none") return hide();
     const candidates = artwork ? content.querySelectorAll<HTMLElement>(artwork) : registry.sources;
     const layers: {node:HTMLElement, rect:DOMRect, style:CSSStyleDeclaration}[] = [];
+    // A selected video can be fully transparent between previews. Keep the
+    // same mapping, diffusion and tint across both ends of its crossfade.
+    let media = false;
     for (const node of candidates) {
       if (!(node instanceof view.HTMLElement) || registry.unreadable.has(node)) continue;
+      if (artwork && node instanceof view.HTMLVideoElement) media = true;
       const rect = node.getBoundingClientRect();
       if (!rect.width || !rect.height || rect.right <= box.left || rect.left >= box.right ||
           rect.bottom <= box.top || rect.top >= box.bottom || !behind(host,node,box,rect)) continue;
+      if (node instanceof view.HTMLVideoElement) media = true;
       const style = view.getComputedStyle(node);
       if (style.visibility !== "visible" || style.opacity === "0" || style.filter.includes("blur(")) continue;
       layers.push({node,rect,style});
@@ -413,7 +442,14 @@ export function attachArtworkBackdrop(host: HTMLElement, {
     // Use a full-resolution clear lens over a single photo. Sprites,
     // overlapping images and gaps use the composited scene below.
     const shape = unionContour(host);
-    if (material === "clear" && !shape) {
+    // A fixed foreground on a media control lets us use the same calibrated
+    // transmission and specular response as the single-photo renderer.
+    // Keep auto-ink bars on their per-item contrast path.
+    const scheme = material === "clear" && !shape && paintStyle.getPropertyValue("--glass-ink")
+      ? contrast?.lens().colorScheme : undefined;
+    const control = !!scheme && (media || layers.some(({node}) => node instanceof view.HTMLCanvasElement));
+    canvas.toggleAttribute("data-ui-reflections",control);
+    if (material === "clear" && !shape && !media) {
       const {node,rect} = layers[0]!;
       if (layers.length === 1 && node instanceof view.HTMLImageElement && node.complete && node.naturalWidth &&
           rect.left <= box.left && rect.right >= box.right && rect.top <= box.top && rect.bottom >= box.bottom) {
@@ -432,12 +468,12 @@ export function attachArtworkBackdrop(host: HTMLElement, {
         canvas.hidden = false;
         if (lens.renderer.render()) return;
       }
-      releaseLens();
     }
+    releaseLens();
     // Stretch the current map through animated layout changes. Rebuild
     // once at rest so every intermediate frame remains inexpensive.
     const size = w+"x"+h;
-    if (addresses && size !== pending) {
+    if (map && size !== pending) {
       settled = false;
       view.clearTimeout(timer);
       timer = view.setTimeout(() => { settled = true; schedule(); },80);
@@ -445,19 +481,23 @@ export function attachArtworkBackdrop(host: HTMLElement, {
     pending = size;
     const width = settled ? w : scene.width, height = settled ? h : scene.height;
     const sx = width/box.width, sy = height/box.height;
-    const resized = !addresses || width !== canvas.width || height !== canvas.height || width !== scene.width || height !== scene.height;
+    const resized = !map || width !== canvas.width || height !== canvas.height || width !== scene.width || height !== scene.height;
     if (resized) {
       canvas.width = scene.width = width;
       canvas.height = scene.height = height;
       pixels = output.createImageData(width,height);
     }
     const nextRadius = Math.min(scaledRadius ?? Infinity, Math.min(width,height)/2);
-    if (shape && lens) releaseLens();
-    if (resized || mappedContour !== shape || (settled && mapRadius !== nextRadius)) {
+    if (resized || mappedContour !== shape || control !== !!map.reflections || (settled && mapRadius !== nextRadius)) {
       mappedContour = shape;
       mapRadius = nextRadius;
-      addresses = remap(host,width,height,mapRadius,cornerStyle);
+      map = remap(host,width,height,mapRadius,cornerStyle,control);
+      scatter = map.reflections ? glassScatter(width,height,1,true) : undefined;
     }
+    // The calibrated finish already applies tint. Filtering again would
+    // dim and blur away the narrow reflection on the outermost pixels.
+    const filter = scatter ? "none" : softFilter;
+    if (canvas.style.filter !== filter) canvas.style.filter = filter;
     ctx.clearRect(0,0,width,height);
     let visible = false;
     // Discovery order changes as elements scroll in and out of the viewport.
@@ -467,16 +507,21 @@ export function attachArtworkBackdrop(host: HTMLElement, {
       let texture: HTMLCanvasElement | undefined;
       let {left,top,width,height} = rect;
       try {
-        if (node instanceof view.HTMLVideoElement || node instanceof view.HTMLCanvasElement) {
+        // Poster frames and video use identical, lens-sized crops. Leave the
+        // shared full-image cache for the softer regular material.
+        const clear = material === "clear";
+        if (node instanceof view.HTMLVideoElement || node instanceof view.HTMLCanvasElement ||
+            (clear && media && node instanceof view.HTMLImageElement)) {
           if (node instanceof view.HTMLVideoElement && node.readyState < node.HAVE_CURRENT_DATA) continue;
+          if (node instanceof view.HTMLImageElement && !node.complete) continue;
           buffer ??= doc.createElement("canvas");
-          const live = liveTile(buffer,node,style,rect,box);
+          const live = liveTile(buffer,node,style,rect,box,clear);
           if (!live) continue;
           ({texture,left,top,width,height} = live);
           // Canvas drawing has no change event. Poll only while visible
           // and readable. Video can wake the lens on decoded frames.
           if (node instanceof view.HTMLCanvasElement) schedule();
-          else if (!node.paused && !node.ended) {
+          else if (node instanceof view.HTMLVideoElement && !node.paused && !node.ended) {
             if (node.requestVideoFrameCallback) videos.set(node,node.requestVideoFrameCallback(schedule));
             else schedule();
           }
@@ -484,10 +529,10 @@ export function attachArtworkBackdrop(host: HTMLElement, {
       } catch (error) {
         // Firefox can keep a canvas tainted even after a resize. Discard
         // the isolated tile so the next readable layer gets a clean one.
-        if (error instanceof view.DOMException && error.name === "SecurityError" &&
-            (node instanceof view.HTMLVideoElement || node instanceof view.HTMLCanvasElement)) {
+        if (error instanceof view.DOMException && error.name === "SecurityError") {
           buffer = undefined;
-          registry.unreadable.add(node);
+          if (node instanceof view.HTMLVideoElement || node instanceof view.HTMLCanvasElement)
+            registry.unreadable.add(node);
         }
         continue;
       }
@@ -502,9 +547,16 @@ export function attachArtworkBackdrop(host: HTMLElement, {
     try {
       const source = new Uint32Array(ctx.getImageData(0,0,width,height).data.buffer);
       const target = new Uint32Array(pixels.data.buffer);
-      for (let i = 0; i < target.length; i++) target[i] = source[addresses[i]!]!;
+      const {indices,reflections} = map;
+      for (let i = 0; i < target.length; i++) target[i] = source[indices[i]!]!;
+      if (scatter && reflections) {
+        // Refract first, soften the transmitted image, then reflect its
+        // local colors along the rim. Geometry and blur buffers are reused.
+        scatter(pixels.data);
+        finishClearGlass(pixels.data,reflections,scheme === "dark" ? "white" : "black",1-tint);
+      }
       output.putImageData(pixels,0,0);
-      contrast?.sample(pixels,1-tint);
+      if (!scatter) contrast?.sample(pixels,1-tint);
     } catch {
       // A redirect to another origin must not break the rest of the control.
       scene.width = width;

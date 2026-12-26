@@ -4,6 +4,8 @@ import { attachScrollEffect, type ScrollEffectOptions } from "./scroll-effect.js
 export const barCSS = `
 :where([data-ui-bar]:not([data-ui-tab-layout] > *)) { display:flex; align-items:center; gap:8px; padding:5px; box-sizing:border-box }
 :where([data-ui-bar]:not([data-ui-tab-layout] > *) > button) { min-height:38px; min-width:38px; padding-inline:10px }
+:where([data-ui-bar]) > button:where([data-ui-bar-ink="white"]) { color:var(--glass-ink,white) }
+:where([data-ui-bar]) > button:where([data-ui-bar-ink="black"]) { color:var(--glass-ink,black) }
 :where([data-ui-bar]:not([data-ui-tab-layout] > *)[data-view="TabBar"] > button) { flex:1; flex-direction:column }
 :where([data-ui-bar]:not([data-ui-tab-layout] > *)[data-view="TabBar"] > button[aria-current]) { background:#8884; border-radius:999px }
 :where([data-ui-scroll-edge]) { position:sticky; top:0; z-index:1; isolation:isolate }

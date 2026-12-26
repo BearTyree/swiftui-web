@@ -47,6 +47,7 @@ export function drawGlassContour(
     // The glint fades as the long edge turns into the shoulder. Scale
     // its falloff with the actual cubic extent, including narrow controls.
     const {topLeading:tl,topTrailing:tr,bottomTrailing:br,bottomLeading:bl} = cornerRadii;
+    surface.style.setProperty("--ui-glass-shoulders", `${tl}px ${tr}px ${br}px ${bl}px`);
     const max = Math.max(width,height) / 2;
     const left = Math.min(max,Math.max(tl,width > height ? bl : tr) * fullExtent);
     const right = Math.min(max,Math.max(br,width > height ? tr : bl) * fullExtent);

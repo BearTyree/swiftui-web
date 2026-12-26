@@ -108,6 +108,134 @@ for (const kind of ["canvas","video","div"]) {
   });
 }
 
+test("clear glass keeps the same refraction and tint as a poster fades to live video", async t => {
+  const page = await fixture(t);
+  await page.evaluate(async () => {
+    const ramp = document.createElement("canvas");
+    ramp.width = 256;
+    ramp.height = 120;
+    paint("red",ramp);
+    const poster = new Image();
+    poster.src = ramp.toDataURL();
+    poster.id = "poster";
+    poster.style.cssText = "position:absolute; inset:0; pointer-events:none";
+    document.querySelector("#host").before(poster);
+    await poster.decode();
+    paint("blue");
+    install("video",{material:"clear", artwork:"#poster, #source", tint:.23});
+    source.style.cssText = "opacity:0; pointer-events:none";
+  });
+  await page.waitForFunction(() => !lens.hidden && pixel()[3] === 255 && source.readyState >= 2);
+  const samples = await page.evaluate(async () => {
+    const result = [];
+    for (const opacity of [0,.04,.5,.96,1,.5,0]) {
+      source.style.opacity = opacity;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      result.push({opacity,filter:lens.style.filter,colors:[1,92,182].map(x => pixel(x))});
+    }
+    binding.dispose();
+    source.srcObject.getTracks().forEach(track => track.stop());
+    source.remove();
+    return result;
+  });
+  const [first] = samples;
+  const references = first.colors.map(([r]) => r);
+  assert.ok(references[0] > 47 && references[2] < 208 && Math.abs(references[1]-128) <= 3,JSON.stringify(references));
+  for (const {opacity,filter,colors} of samples) {
+    assert.equal(filter, first.filter);
+    for (const [i,[r,g,b,a]] of colors.entries()) {
+      // A red poster and a blue video encode the same x positions.
+      const x = references[i];
+      assert.ok(Math.abs(r-x*(1-opacity)) < 6 && Math.abs(b-x*opacity) < 6 && g < 6 && a === 255,
+        JSON.stringify({opacity,x,r,g,b,a}));
+    }
+  }
+});
+
+test("clear media controls reflect moving colors locally with fixed white ink", async t => {
+  const page = await fixture(t);
+  await page.evaluate(() => {
+    const host = document.querySelector("#host");
+    host.style.setProperty("--glass-ink","white");
+    install("canvas",{material:"clear"});
+    // Two patches under different parts of one rim. Moving the bright
+    // patch must leave the dark end and foreground unchanged.
+    window.frame = color => {
+      const ctx = source.getContext("2d");
+      ctx.fillStyle = "black";
+      ctx.fillRect(0,0,256,120);
+      ctx.fillStyle = color;
+      ctx.fillRect(144,0,48,120);
+    };
+    frame("#259045");
+  });
+  await page.waitForFunction(() => !lens.hidden && pixel(128,0)[1] > 150);
+  const read = () => page.evaluate(() => ({
+    rim:pixel(128,0), interior:pixel(128,24), dark:pixel(50,0),
+    ink:getComputedStyle(document.querySelector("#host")).color,
+  }));
+  const green = await read();
+  await page.evaluate(() => frame("#c34236"));
+  await page.waitForFunction(() => pixel(128,0)[0] > 200 && pixel(128,0)[1] < 150);
+  const red = await read();
+  assert.equal(green.ink,"rgb(255, 255, 255)");
+  assert.equal(red.ink,green.ink);
+  assert.ok(green.rim[1] > green.interior[1]+50 && green.rim[1] > green.rim[0]+60);
+  assert.ok(red.rim[0] > red.interior[0]+50 && red.rim[0] > red.rim[1]+60);
+  assert.deepEqual(red.dark,green.dark);
+  await page.evaluate(() => binding.dispose());
+});
+
+test("clear and regular glass retain different detail over the same live source", async t => {
+  const page = await fixture(t);
+  const contrast = {};
+  for (const material of ["regular","clear"]) {
+    await page.evaluate(material => {
+      install("canvas",{material});
+      const ctx = source.getContext("2d");
+      for (let x=0; x<source.width; x+=4) {
+        ctx.fillStyle = x%8 ? "white" : "black";
+        ctx.fillRect(x,0,4,source.height);
+      }
+    },material);
+    await page.waitForFunction(() => !lens.hidden && pixel()[3] === 255 && pixel()[0] === pixel()[2]);
+    contrast[material] = await page.evaluate(() => {
+      const values = Array.from({length:32},(_,i) => pixel(60+i)[0]);
+      binding.dispose();
+      return Math.max(...values)-Math.min(...values);
+    });
+  }
+  assert.ok(contrast.clear > contrast.regular + 80, JSON.stringify(contrast));
+});
+
+test("only standalone clear surfaces shade the inside of their measured rim", async t => {
+  const page = await fixture(t);
+  const state = await page.evaluate(async () => {
+    const host = document.querySelector("#host");
+    const edge = () => getComputedStyle(host.querySelector('[data-view="GlassSurface"]'),"::before");
+    install("div",{material:"regular"});
+    const regular = edge().boxShadow;
+    binding.dispose();
+    source.remove();
+    host.style.borderRadius = "12px 4px 8px 0";
+    install("div",{material:"clear"});
+    const clear = edge().boxShadow;
+    const corners = edge().borderRadius;
+    host.setAttribute("data-ui-joined","");
+    const joined = edge().boxShadow;
+    host.removeAttribute("data-ui-joined");
+    window.edge = edge;
+    return {regular,clear,corners,joined};
+  });
+  assert.equal(state.regular,"none");
+  assert.match(state.clear,/inset/);
+  assert.equal(state.corners,"12px 4px 8px 0px");
+  assert.equal(state.joined,"none");
+  await page.emulateMedia({contrast:"more"});
+  await page.waitForFunction(() => edge().display === "none");
+  await page.evaluate(() => binding.dispose());
+});
+
 test("a tainted canvas cannot leak old pixels or poison a later readable frame", async t => {
   const page = await fixture(t);
   await page.route("http://other.test/image.svg",route => route.fulfill({contentType:"image/svg+xml",body:
